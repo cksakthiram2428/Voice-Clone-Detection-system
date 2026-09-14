@@ -76,7 +76,7 @@ export type AppPage =
 
 export default function App() {
   // Routing & Navigation State
-  const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
+  const [currentPage, setCurrentPage] = useState<AppPage>('landing');
   const [currentCaseId, setCurrentCaseId] = useState<string>('VX-2026-00941');
   const [isSidebarOpenMobile, setIsSidebarOpenMobile] = useState<boolean>(false);
 

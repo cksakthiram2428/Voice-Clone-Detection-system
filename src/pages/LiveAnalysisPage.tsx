@@ -392,14 +392,14 @@ export const LiveAnalysisPage: React.FC<LiveAnalysisPageProps> = ({
             )}
           </div>
           <div className="flex items-center gap-3 mt-1.5">
-            <h1 className="text-2xl font-black tracking-tight flex items-center gap-2">
-              LIVE ANALYSIS
+            <h1 className="text-2xl sm:text-3xl font-normal font-serif text-white tracking-tight flex items-center gap-2">
+              Live Acoustic Stream Analysis
             </h1>
             <div className={`px-2.5 py-1 rounded-full text-xs font-bold font-mono flex items-center gap-1.5 ${
-              isAnalyzing ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-slate-800 text-slate-400'
+              isAnalyzing ? 'bg-red-950/80 text-red-400 border border-red-800' : 'bg-slate-900 text-slate-400 border border-slate-800'
             }`}>
               <span className={`w-2 h-2 rounded-full ${isAnalyzing ? 'bg-red-500 animate-pulse' : 'bg-slate-500'}`} />
-              {isAnalyzing ? 'ANALYZING STREAM' : 'STREAM IDLE'}
+              {isAnalyzing ? 'STREAM ACTIVE' : 'STREAM IDLE'}
             </div>
           </div>
         </div>
