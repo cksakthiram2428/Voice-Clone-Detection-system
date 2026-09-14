@@ -1,0 +1,11 @@
+{
+  "date": "2026-09-01",
+  "framework": "React 19 + Vite",
+  "palette": "OKLCH tokens (Technical Terminal & High-Contrast Alert)",
+  "fontStack": "JetBrains Mono / Space Grotesk / Plus Jakarta Sans",
+  "motion": "motion/react",
+  "spacing": "4-pt scale (--space-xs, --space-sm, --space-md, --space-lg, --space-xl)",
+  "existingTokens": "tokens.css",
+  "preserved": ["Vite configuration", "Tailwind CSS v4", "React 19 runtime"],
+  "introduced": ["OKLCH semantic palette", "Workbench macrostructure", "8-state interactive UI", "Web Audio biometric analyzer", "Live spectrogram canvas"]
+}

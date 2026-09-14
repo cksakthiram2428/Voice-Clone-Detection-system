@@ -1,0 +1,10 @@
+{
+  "name": "Voice Clone Detection System",
+  "description": "Real-time AI voice clone and deepfake detection workbench for security analysts, banking fraud prevention, and executive call verification.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

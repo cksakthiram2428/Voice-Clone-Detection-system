@@ -1,0 +1,9 @@
+# VoxShield AI Voice Clone Detection System
+# https://voxshield.io / Google AI Studio Build
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /private/
+
+Sitemap: /sitemap.xml
