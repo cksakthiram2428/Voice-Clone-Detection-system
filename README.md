@@ -17,6 +17,8 @@
   <img src="https://img.shields.io/badge/Three.js-3D_Engine-000000?style=for-the-badge&logo=three.js&logoColor=white&labelColor=090D16"/>
   <img src="https://img.shields.io/badge/TailwindCSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white&labelColor=090D16"/>
   <img src="https://img.shields.io/badge/Gemini_AI-3.7_Flash-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white&labelColor=090D16"/>
+  <img src="https://img.shields.io/badge/ONNX_Runtime-WASM-005C8A?style=for-the-badge&logo=onnx&logoColor=white&labelColor=090D16"/>
+  <img src="https://img.shields.io/badge/PyTorch-Backend-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white&labelColor=090D16"/>
   <img src="https://img.shields.io/badge/Vite-Build-646CFF?style=for-the-badge&logo=vite&logoColor=white&labelColor=090D16"/>
 </p>
 
@@ -198,6 +200,8 @@ Instant escalation engine across security ecosystems:
 
 <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white"/>
 <img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white"/>
+<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white"/>
+<img src="https://img.shields.io/badge/ONNX_Runtime_Web-005C8A?style=flat-square&logo=onnx&logoColor=white"/>
 <img src="https://img.shields.io/badge/Gemini_3.7_Flash-8E75B2?style=flat-square&logo=googlegemini&logoColor=white"/>
 <img src="https://img.shields.io/badge/@google/genai-SDK-4285F4?style=flat-square&logo=google&logoColor=white"/>
 
