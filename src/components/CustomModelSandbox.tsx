@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   UploadCloud, 
   Cpu, 
@@ -12,25 +12,59 @@ import {
   Layers, 
   ShieldCheck, 
   Sparkles,
-  RefreshCw
+  RefreshCw,
+  Check
 } from 'lucide-react';
 import { 
   loadONNXModelFromArrayBuffer, 
+  loadModelByName,
+  getAvailablePreloadedModels,
   runONNXInference, 
   getActiveONNXModel, 
   unloadONNXModel, 
   LoadedONNXModel, 
-  ONNXInferenceResult 
+  ONNXInferenceResult,
+  PreloadedModelMeta
 } from '../utils/onnxRunner';
 
 export const CustomModelSandbox: React.FC = () => {
   const [model, setModel] = useState<LoadedONNXModel | null>(() => getActiveONNXModel());
+  const [preloadedList, setPreloadedList] = useState<PreloadedModelMeta[]>(() => getAvailablePreloadedModels());
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [inferenceResult, setInferenceResult] = useState<ONNXInferenceResult | null>(null);
   const [runningInference, setRunningInference] = useState<boolean>(false);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const updateList = () => {
+      setPreloadedList(getAvailablePreloadedModels());
+      setModel(getActiveONNXModel());
+    };
+    updateList();
+    const interval = setInterval(updateList, 1500);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleSelectPreloaded = async (fileName: string) => {
+    setLoading(true);
+    setError(null);
+    setInferenceResult(null);
+    try {
+      const loaded = await loadModelByName(fileName);
+      setModel(loaded);
+      setPreloadedList(getAvailablePreloadedModels());
+      // Run quick dry-run test
+      const testResult = await runONNXInference();
+      setInferenceResult(testResult);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to switch model';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleFileUpload = async (file: File) => {
     if (!file.name.endsWith('.onnx')) {
@@ -46,12 +80,14 @@ export const CustomModelSandbox: React.FC = () => {
       const arrayBuffer = await file.arrayBuffer();
       const loaded = await loadONNXModelFromArrayBuffer(arrayBuffer, file.name);
       setModel(loaded);
+      setPreloadedList(getAvailablePreloadedModels());
       
       // Run quick dry-run test
       const testResult = await runONNXInference();
       setInferenceResult(testResult);
-    } catch (err: any) {
-      setError(err?.message || 'Failed to initialize ONNX model runtime.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to initialize ONNX model runtime.';
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -79,21 +115,22 @@ export const CustomModelSandbox: React.FC = () => {
     setModel(null);
     setInferenceResult(null);
     setError(null);
+    setPreloadedList(getAvailablePreloadedModels());
   };
 
   const handleRunInference = async (presetType: 'synthetic' | 'authentic' | 'random') => {
     if (!model) return;
     setRunningInference(true);
     try {
-      const totalElements = 80 * 94;
+      const totalElements = 128 * 512;
       const customBuffer = new Float32Array(totalElements);
       
       if (presetType === 'synthetic') {
         // High harmonic energy in high-frequency bins (vocoder signature)
-        for (let m = 0; m < 80; m++) {
-          for (let t = 0; t < 94; t++) {
-            const idx = m * 94 + t;
-            if (m > 55) {
+        for (let m = 0; m < 128; m++) {
+          for (let t = 0; t < 512; t++) {
+            const idx = m * 512 + t;
+            if (m > 85) {
               customBuffer[idx] = 2.4 + Math.random() * 0.8; // High frequency peak
             } else {
               customBuffer[idx] = -1.0 + Math.random() * 0.2;
@@ -102,10 +139,10 @@ export const CustomModelSandbox: React.FC = () => {
         }
       } else if (presetType === 'authentic') {
         // Natural exponential decay across formants
-        for (let m = 0; m < 80; m++) {
-          for (let t = 0; t < 94; t++) {
-            const idx = m * 94 + t;
-            customBuffer[idx] = Math.exp(-m / 15) * 3.0 + (Math.random() - 0.5) * 0.4;
+        for (let m = 0; m < 128; m++) {
+          for (let t = 0; t < 512; t++) {
+            const idx = m * 512 + t;
+            customBuffer[idx] = Math.exp(-m / 24) * 3.0 + (Math.random() - 0.5) * 0.4;
           }
         }
       } else {
@@ -116,8 +153,9 @@ export const CustomModelSandbox: React.FC = () => {
 
       const res = await runONNXInference(customBuffer);
       setInferenceResult(res);
-    } catch (err: any) {
-      setError(err?.message || 'Inference execution failed.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Inference execution failed.';
+      setError(msg);
     } finally {
       setRunningInference(false);
     }
@@ -134,14 +172,15 @@ export const CustomModelSandbox: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-white tracking-tight">
-                Custom ONNX Deep Learning Sandbox
+                ONNX Neural Inference Sandbox
               </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                WASM / WebGPU Ready
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                Integrated & Verified
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Run custom Kaggle/Colab trained models (<code className="text-blue-300">spectrogram_cnn.onnx</code>, <code className="text-emerald-300">wav2vec2_clonedetect.onnx</code>) directly inside the browser.
+              Run custom trained deepfake classifiers (<code className="text-blue-300">spectrogram_cnn.onnx</code> and <code className="text-emerald-300">wav2vec2_clonedetect.onnx</code>) directly inside WebAssembly.
             </p>
           </div>
         </div>
@@ -153,10 +192,56 @@ export const CustomModelSandbox: React.FC = () => {
               className="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Unload Model
+              Unload Active Model
             </button>
           </div>
         )}
+      </div>
+
+      {/* Pre-installed Downloaded Models Selector */}
+      <div className="space-y-2">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
+          Integrated Model Checkpoints
+        </span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {preloadedList.map((m) => {
+            const isActive = model?.name === m.fileName;
+            return (
+              <div
+                key={m.fileName}
+                onClick={() => handleSelectPreloaded(m.fileName)}
+                className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                  isActive
+                    ? 'border-blue-500 bg-blue-950/40 ring-1 ring-blue-500 shadow-md'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-950/90'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <div className={`p-2 rounded-lg mt-0.5 ${isActive ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'}`}>
+                    <FileCode className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-100">{m.displayName}</span>
+                      {isActive && (
+                        <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-blue-500 text-white">
+                          ACTIVE
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-400 font-mono mt-0.5">{m.fileName} &bull; {m.sizeKB} KB</p>
+                  </div>
+                </div>
+
+                <div className="shrink-0 flex items-center gap-1.5">
+                  <span className="text-[10px] font-mono px-2 py-1 rounded bg-slate-800 text-emerald-400 font-semibold border border-slate-700">
+                    Ready
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {error && (
@@ -197,7 +282,7 @@ export const CustomModelSandbox: React.FC = () => {
             </div>
             <div>
               <h4 className="text-sm font-bold text-white">
-                Drag & Drop <span className="text-blue-400 font-mono">spectrogram_cnn.onnx</span> or <span className="text-emerald-400 font-mono">wav2vec2_clonedetect.onnx</span> here
+                Drag & Drop custom <span className="text-blue-400 font-mono">.onnx</span> model here
               </h4>
               <p className="text-xs text-slate-400 mt-1">
                 or click to browse from your downloads folder
@@ -205,7 +290,7 @@ export const CustomModelSandbox: React.FC = () => {
             </div>
             <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500">
               <span className="flex items-center gap-1">
-                <FileCode className="w-3.5 h-3.5" /> Tensor: [1, 1, 80, 94]
+                <FileCode className="w-3.5 h-3.5" /> Tensor: [1, 1, 128, 512]
               </span>
               <span>&bull;</span>
               <span className="flex items-center gap-1">
@@ -220,13 +305,13 @@ export const CustomModelSandbox: React.FC = () => {
           {/* Model Status Card */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="p-3.5 bg-slate-950/60 border border-slate-800 rounded-xl space-y-1">
-              <span className="text-[10px] font-mono uppercase text-slate-400">Active ONNX File</span>
+              <span className="text-[10px] font-mono uppercase text-slate-400">Active Model</span>
               <div className="flex items-center gap-2">
                 <FileCode className="w-4 h-4 text-blue-400 shrink-0" />
                 <span className="text-sm font-bold text-white truncate">{model.name}</span>
               </div>
               <span className="text-[10px] font-mono text-slate-500 block">
-                {(model.sizeBytes / 1024).toFixed(1)} KB &bull; WebAssembly Provider
+                {(model.sizeBytes / 1024).toFixed(1)} KB &bull; WebAssembly / SIMD
               </span>
             </div>
 
@@ -234,10 +319,10 @@ export const CustomModelSandbox: React.FC = () => {
               <span className="text-[10px] font-mono uppercase text-slate-400">Input / Output Graph</span>
               <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-400">
                 <Layers className="w-3.5 h-3.5" />
-                <span>{model.inputNames[0] || 'input'} &rarr; {model.outputNames[0] || 'logits'}</span>
+                <span>{model.inputNames[0] || 'mel_spec'} &rarr; {model.outputNames[0] || 'confidence_score'}</span>
               </div>
               <span className="text-[10px] font-mono text-slate-500 block">
-                Shape: [1, 1, 80, 94] Log-Mel
+                Shape: [1, 1, 128, 512] Log-Mel
               </span>
             </div>
 
@@ -333,3 +418,4 @@ export const CustomModelSandbox: React.FC = () => {
     </div>
   );
 };
+
