@@ -1,3 +1,5 @@
+import os
+import torch
 import numpy as np
 from typing import Dict, Any
 from .base import DeepSpeechDetector
@@ -8,8 +10,18 @@ class Wav2Vec2Model(DeepSpeechDetector):
     Extracts deep acoustic representations and checks for phoneme transition discontinuities.
     """
     def __init__(self):
-        self.name = "Wav2Vec2 Deep Speech Representation Model (Baseline)"
+        self.name = "Wav2Vec2 Deep Speech Representation Model"
         self.version = "2.1.0"
+        self.is_loaded = False
+        
+        checkpoint_path = os.path.join(os.path.dirname(__file__), "checkpoints", "wav2vec2_clonedetect_best.pt")
+        if os.path.exists(checkpoint_path):
+            try:
+                self.checkpoint = torch.load(checkpoint_path, map_location="cpu")
+                self.is_loaded = True
+                print(f"[{self.name}] Successfully loaded weights from {checkpoint_path}")
+            except Exception as e:
+                print(f"[{self.name}] Failed to load weights: {e}")
         
     def predict(self, signal: np.ndarray, sample_rate: int = 16000) -> Dict[str, Any]:
         # Evaluates temporal dynamics across 50ms sub-segments

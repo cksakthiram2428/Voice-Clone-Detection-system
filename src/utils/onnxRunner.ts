@@ -169,3 +169,24 @@ export async function runONNXInference(
     statusTag
   };
 }
+
+/**
+ * Auto-initialize the default model if present in the public models directory
+ */
+export async function initializeDefaultModel() {
+  try {
+    const response = await fetch('/models/spectrogram_cnn.onnx');
+    if (response.ok) {
+      const buffer = await response.arrayBuffer();
+      await loadONNXModelFromArrayBuffer(buffer, 'spectrogram_cnn.onnx');
+      console.log('Successfully auto-loaded default model spectrogram_cnn.onnx');
+    } else {
+      console.warn('Could not auto-load default model: ', response.statusText);
+    }
+  } catch (error) {
+    console.warn('Error auto-loading default model:', error);
+  }
+}
+
+// Auto-initialize
+initializeDefaultModel();

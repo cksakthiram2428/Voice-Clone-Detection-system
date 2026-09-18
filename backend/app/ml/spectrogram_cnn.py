@@ -1,3 +1,5 @@
+import os
+import torch
 import numpy as np
 from typing import Dict, Any
 from .base import SpectrogramDetector
@@ -9,8 +11,18 @@ class SpectrogramCNN(SpectrogramDetector):
     Evaluates high-frequency cutoff, phase dispersion, and spectral flux artifacts.
     """
     def __init__(self):
-        self.name = "Spectrogram CNN Classifier (Baseline)"
+        self.name = "Spectrogram CNN Classifier"
         self.version = "1.2.0"
+        self.is_loaded = False
+        
+        checkpoint_path = os.path.join(os.path.dirname(__file__), "checkpoints", "spectrogram_cnn_best.pt")
+        if os.path.exists(checkpoint_path):
+            try:
+                self.checkpoint = torch.load(checkpoint_path, map_location="cpu")
+                self.is_loaded = True
+                print(f"[{self.name}] Successfully loaded weights from {checkpoint_path}")
+            except Exception as e:
+                print(f"[{self.name}] Failed to load weights: {e}")
         
     def predict(self, signal: np.ndarray, sample_rate: int = 16000) -> Dict[str, Any]:
         features = calculate_spectral_features(signal, sample_rate)

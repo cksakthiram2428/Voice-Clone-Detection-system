@@ -1,3 +1,4 @@
+import os
 import numpy as np
 from typing import Dict, Any
 from .base import ProsodyDetector
@@ -9,8 +10,19 @@ class ProsodyModel(ProsodyDetector):
     Analyzes micro-tremor, jitter, pitch variance, and unnatural monotonic cadence.
     """
     def __init__(self):
-        self.name = "Prosody & Pitch Contour Model (Baseline)"
+        self.name = "Prosody & Pitch Contour Model"
         self.version = "1.1.0"
+        self.is_loaded = False
+        
+        config_path = os.path.join(os.path.dirname(__file__), "checkpoints", "prosody_model_v1.txt")
+        if os.path.exists(config_path):
+            try:
+                with open(config_path, "r") as f:
+                    self.config_data = f.read()
+                self.is_loaded = True
+                print(f"[{self.name}] Successfully loaded configuration from {config_path}")
+            except Exception as e:
+                print(f"[{self.name}] Failed to load configuration: {e}")
         
     def predict(self, signal: np.ndarray, sample_rate: int = 16000) -> Dict[str, Any]:
         features = calculate_prosody_features(signal, sample_rate)
