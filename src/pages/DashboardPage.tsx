@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { DashboardSkeleton } from '../components/DashboardSkeleton';
+import { AnimatedDashboardBackground } from '../components/AnimatedDashboardBackground';
 import { 
   PhoneCall, 
   ShieldAlert, 
@@ -124,38 +125,41 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
         </div>
       </div>
 
-      {/* 2. Top Welcome / Hero Banner: Hallmark Asymmetrical Layout & Zero Hero Gradients */}
-      <div className="bg-[#090d16] text-white rounded-2xl p-6 sm:p-8 border border-slate-800/80 shadow-2xl relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      {/* 2. Top Welcome / Hero Banner: Glassmorphic Frame with High-Tech Animated Background */}
+      <div className="bg-[#090d16]/90 backdrop-blur-xl text-white rounded-2xl p-6 sm:p-8 border border-slate-700/60 shadow-2xl relative overflow-hidden">
+        {/* Animated Background Engine */}
+        <AnimatedDashboardBackground />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
           
-          {/* Left Column: 7 Columns Wide with Newsreader Display Typography */}
+          {/* Left Column: 7 Columns Wide with Clear Typographic Hierarchy */}
           <div className="lg:col-span-7 space-y-3 text-left">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] text-slate-200 glass-tag shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400/50" />
               <span className="text-blue-400 font-bold">NIST SP 800-63B</span>
               <span className="text-slate-600">&bull;</span>
               <span>Zero-Audio Disk Retention Standard</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-normal text-white tracking-tight leading-[1.1] font-serif">
+            <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.1]">
               Enterprise Voice Security Command
             </h1>
 
-            <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed font-sans">
+            <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
               Continuous multi-spectral acoustic triage isolating neural vocoder artifacts, laryngeal micro-tremors, and synthetic telephony clones across executive communications and banking transactions.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => onNavigate('live-analysis')}
-                className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-bold flex items-center gap-2 shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all cursor-pointer border border-blue-400/30"
               >
                 <Radio className="w-3.5 h-3.5 text-red-300 animate-pulse" />
                 <span>LAUNCH LIVE TRIAGE</span>
               </button>
               <button
                 onClick={() => onNavigate('upload-analysis')}
-                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-mono text-xs flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer glass-tag"
               >
                 <UploadCloud className="w-3.5 h-3.5 text-blue-400" />
                 <span>UPLOAD AUDIO DOSSIER</span>
@@ -163,7 +167,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
               {onLogout && (
                 <button
                   onClick={onLogout}
-                  className="px-3 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-900 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-900 font-mono text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3 py-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-900 text-xs flex items-center gap-1.5 transition-colors cursor-pointer glass-tag"
                 >
                   <LogOut className="w-3.5 h-3.5 text-red-400" />
                   <span>LOGOUT</span>
@@ -173,28 +177,30 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
           </div>
 
           {/* Right Column: 5 Columns Wide with High-Density Operational Status */}
-          <div className="lg:col-span-5 bg-slate-950/80 border border-slate-800/80 rounded-xl p-5 space-y-3 font-mono text-xs">
+          <div className="lg:col-span-5 bg-slate-950/70 backdrop-blur-md border border-slate-700/60 rounded-xl p-5 space-y-3 text-xs glass-tag shadow-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-slate-400">
-              <span className="uppercase text-[10px] tracking-wider">Perimeter Defense Telemetry</span>
-              <span className="text-emerald-400 font-bold text-[10px]">ALL_CHANNELS_SECURE</span>
+              <span className="uppercase text-[10px] tracking-wider font-bold">Perimeter Defense Telemetry</span>
+              <span className="text-emerald-400 font-bold text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-700/60 glass-tag">
+                ALL_CHANNELS_SECURE
+              </span>
             </div>
 
             <div className="space-y-2">
-              <div className="flex justify-between items-center py-1 border-b border-slate-900">
+              <div className="flex justify-between items-center py-1 border-b border-slate-900/80">
                 <span className="text-slate-400">Inference Core:</span>
                 <span className="text-slate-200 font-bold">Hybrid CNN + Wav2Vec2</span>
               </div>
-              <div className="flex justify-between items-center py-1 border-b border-slate-900">
+              <div className="flex justify-between items-center py-1 border-b border-slate-900/80">
                 <span className="text-slate-400">RAM Telemetry Mode:</span>
                 <span className="text-emerald-400 font-bold">Volatile (Zeroized post-FFT)</span>
               </div>
-              <div className="flex justify-between items-center py-1 border-b border-slate-900">
+              <div className="flex justify-between items-center py-1 border-b border-slate-900/80">
                 <span className="text-slate-400">Step-Up Challenge Gate:</span>
                 <span className="text-blue-400 font-bold">&gt; 350ms RVC Tripwire Active</span>
               </div>
               <div className="flex justify-between items-center py-1">
                 <span className="text-slate-400">Active Analyst:</span>
-                <span className="text-slate-200 truncate max-w-[180px]">{user?.name || 'SOC Analyst'}</span>
+                <span className="text-slate-200 truncate max-w-[180px] font-semibold">{user?.name || 'SOC Analyst'}</span>
               </div>
             </div>
           </div>
@@ -206,75 +212,75 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         
         {/* Panel 1: Dominant 4-column card for Total Calls Analyzed */}
-        <div className="md:col-span-4 p-6 rounded-2xl bg-[#090d16] border border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+        <div className="md:col-span-4 p-6 rounded-2xl bg-[#090d16]/80 backdrop-blur-md border border-slate-800/80 shadow-md flex flex-col justify-between space-y-4 glass-tag">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs text-slate-400 uppercase tracking-wider font-semibold">
               <PhoneCall className="w-3.5 h-3.5 text-blue-400" />
               <span>Total Calls Analyzed</span>
             </div>
-            <div className="text-4xl font-normal text-white font-serif tracking-tight pt-1">
+            <div className="text-4xl font-bold text-white tracking-tight pt-1">
               {totalAnalyzed.toLocaleString()}
             </div>
           </div>
-          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
+          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
             <span className="text-emerald-400 flex items-center gap-1 font-bold">
               <ArrowDownRight className="w-3 h-3" /> +14.2% volume
             </span>
-            <span className="text-slate-500 text-[11px]">past 7 operating days</span>
+            <span className="text-slate-400 text-[11px]">past 7 operating days</span>
           </div>
         </div>
 
         {/* Panel 2: 3-column High-Contrast Synthetic Clones Detected */}
-        <div className="md:col-span-3 p-6 rounded-2xl bg-[#090d16] border border-red-900/40 shadow-sm flex flex-col justify-between space-y-4">
+        <div className="md:col-span-3 p-6 rounded-2xl bg-[#1a0c14]/70 backdrop-blur-md border border-rose-900/50 shadow-md flex flex-col justify-between space-y-4 glass-tag">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-mono text-red-400 uppercase tracking-wider">
-              <Radio className="w-3.5 h-3.5 text-red-400 animate-pulse" />
+            <div className="flex items-center gap-2 text-xs text-rose-400 uppercase tracking-wider font-semibold">
+              <Radio className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
               <span>Synthetic Clones</span>
             </div>
-            <div className="text-4xl font-normal text-red-400 font-serif tracking-tight pt-1">
+            <div className="text-4xl font-bold text-rose-400 tracking-tight pt-1">
               {cloneCount}
             </div>
           </div>
-          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-            <span className="text-red-400 font-bold flex items-center gap-1">
+          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <span className="text-rose-400 font-bold flex items-center gap-1">
               <ArrowUpRight className="w-3 h-3" /> +18.1%
             </span>
-            <span className="text-slate-500 text-[11px]">neural vocoder hits</span>
+            <span className="text-slate-400 text-[11px]">neural vocoder hits</span>
           </div>
         </div>
 
         {/* Panel 3: 2-column High Risk Step-Up Card */}
-        <div className="md:col-span-2 p-6 rounded-2xl bg-[#090d16] border border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+        <div className="md:col-span-2 p-6 rounded-2xl bg-[#161209]/70 backdrop-blur-md border border-amber-900/50 shadow-md flex flex-col justify-between space-y-4 glass-tag">
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-mono text-amber-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs text-amber-400 uppercase tracking-wider font-semibold">
               <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
               <span>High Risk</span>
             </div>
-            <div className="text-3xl font-normal text-amber-300 font-serif tracking-tight pt-1">
+            <div className="text-3xl font-bold text-amber-300 tracking-tight pt-1">
               {highRiskCount}
             </div>
           </div>
-          <div className="pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-500">
+          <div className="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400 font-medium">
             Step-up mandated
           </div>
         </div>
 
         {/* Panel 4: 3-column Live Fusion Risk Score */}
-        <div className="md:col-span-3 p-6 rounded-2xl bg-[#090d16] border border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+        <div className="md:col-span-3 p-6 rounded-2xl bg-[#091512]/70 backdrop-blur-md border border-emerald-900/50 shadow-md flex flex-col justify-between space-y-4 glass-tag">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs text-slate-400 uppercase tracking-wider font-semibold">
               <Activity className="w-3.5 h-3.5 text-emerald-400" />
               <span>Live Ensemble Risk</span>
             </div>
-            <div className="text-3xl font-normal text-emerald-400 font-serif tracking-tight pt-1">
+            <div className="text-3xl font-bold text-emerald-400 tracking-tight pt-1">
               {latestFrame ? `${latestFrame.fusionScore} / 100` : '42 / 100'}
             </div>
           </div>
-          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-            <span className="text-slate-400 truncate text-[11px]">
+          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <span className="text-slate-300 truncate text-[11px] font-medium">
               {latestFrame ? latestFrame.dominantTell : 'Perimeter Safe'}
             </span>
-            <span className="text-emerald-400 text-[10px] font-bold">NORMAL</span>
+            <span className="text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-700/60 glass-tag">NORMAL</span>
           </div>
         </div>
 
@@ -465,24 +471,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
                     {call.claimedIdentity}
                   </td>
                   <td className="py-3.5 px-4 font-mono">
-                    <span className={`px-2 py-0.5 rounded font-mono font-bold text-xs ${
-                      call.riskScore >= 80 ? 'bg-red-950/80 text-red-400 border border-red-800' :
-                      call.riskScore >= 60 ? 'bg-amber-950/80 text-amber-400 border border-amber-800' :
-                      'bg-emerald-950/80 text-emerald-400 border border-emerald-800'
+                    <span className={`px-2.5 py-0.5 rounded-md font-bold text-xs glass-tag ${
+                      call.riskScore >= 80 ? 'bg-rose-950/80 text-rose-300 border border-rose-600/50 shadow-sm shadow-rose-600/30' :
+                      call.riskScore >= 60 ? 'bg-amber-950/80 text-amber-300 border border-amber-600/50 shadow-sm shadow-amber-600/30' :
+                      'bg-emerald-950/80 text-emerald-300 border border-emerald-600/50 shadow-sm shadow-emerald-600/30'
                     }`}>
                       {call.riskScore} / 100
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 text-slate-400 text-xs">
-                    {call.indicator}
+                  <td className="py-3.5 px-4 text-slate-300 text-xs">
+                    <span className="px-2 py-0.5 rounded bg-slate-900/80 border border-slate-700/60 glass-tag text-slate-300">
+                      {call.indicator}
+                    </span>
                   </td>
                   <td className="py-3.5 px-5 text-right font-mono">
                     <button
                       onClick={() => onNavigate('case', call.caseId)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs border border-slate-700 transition-colors cursor-pointer inline-flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-blue-600 hover:text-white text-slate-200 text-xs border border-slate-700/80 transition-all cursor-pointer inline-flex items-center gap-1.5 glass-tag"
                     >
                       <span>{call.actionText}</span>
-                      <ChevronRight className="w-3 h-3 text-blue-400" />
+                      <ChevronRight className="w-3.5 h-3.5 text-blue-400 group-hover:text-white" />
                     </button>
                   </td>
                 </tr>

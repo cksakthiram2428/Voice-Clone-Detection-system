@@ -1,6 +1,6 @@
 import React from 'react';
 import { 
-  LayoutDashboard, 
+  LayoutGrid, 
   Radio, 
   Upload, 
   History, 
@@ -8,14 +8,10 @@ import {
   Bell, 
   Settings, 
   Shield, 
-  ShieldAlert, 
   Server, 
   Cpu, 
   LogOut,
-  ExternalLink,
-  Bot,
-  Sparkles,
-  Globe
+  Bot
 } from 'lucide-react';
 
 interface SidebarNavProps {
@@ -40,12 +36,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   onCloseMobile
 }) => {
   const navItems = [
-    { id: 'landing', label: '3D Defense Overview', icon: Globe, badge: '3D', badgeColor: 'bg-emerald-600' },
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'live-analysis', label: 'Live Analysis', icon: Radio, badge: 'LIVE', badgeColor: 'bg-red-500' },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
+    { id: 'live-analysis', label: 'Live Analysis', icon: Radio, badge: 'LIVE', badgeStyle: 'glass-tag-live' },
     { id: 'upload-analysis', label: 'Upload Audio', icon: Upload },
-    { id: 'copilot', label: 'AI Forensic Chat', icon: Bot, badge: 'GEMINI', badgeColor: 'bg-blue-600' },
-    { id: 'training', label: 'Model Training', icon: Cpu, badge: 'TRAIN', badgeColor: 'bg-indigo-600' },
+    { id: 'copilot', label: 'AI Forensic Chat', icon: Bot, badge: 'GEMINI', badgeStyle: 'glass-tag-gemini' },
+    { id: 'training', label: 'Model Training', icon: Cpu, badge: 'TRAIN', badgeStyle: 'glass-tag-train' },
     { id: 'history', label: 'Detection History', icon: History },
     { id: 'forensic-report', label: 'Forensic Reports', icon: FileText },
     { id: 'settings', label: 'Settings', icon: Settings },
@@ -67,29 +62,29 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         />
       )}
 
-      <aside className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 border-r border-slate-800 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 ${
+      <aside className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#0a0f1d] text-slate-300 border-r border-slate-800/80 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       }`}>
         
         {/* Logo and App Identity */}
         <div>
-          <div className="h-16 flex items-center px-5 border-b border-slate-800 gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20">
+          <div className="h-16 flex items-center px-5 border-b border-slate-800/80 gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30">
               <Shield className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-serif tracking-tight text-white text-base font-bold">VOXSHIELD</span>
-                <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-950 text-blue-400 border border-blue-800">
+                <span className="tracking-tight text-white text-base font-bold">VOXSHIELD</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/80 glass-tag">
                   v2.4
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 font-sans font-medium">Voice Clone Defense</p>
+              <p className="text-[10px] text-slate-400 font-medium">Voice Clone Defense</p>
             </div>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="p-3 space-y-1 mt-2">
+          {/* Navigation Links matching the exact screenshot */}
+          <nav className="p-3 space-y-1.5 mt-2">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentPage === item.id || (currentPage === 'case' && item.id === 'history');
@@ -97,19 +92,19 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleItemClick(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer backdrop-blur-md ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-blue-600/80 backdrop-blur-md border border-blue-400/30 text-white shadow-md shadow-blue-600/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent hover:border-slate-700/50'
+                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 font-bold border border-blue-400/20'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/60 hover:bg-slate-800/40 border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                    <span>{item.label}</span>
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                    <span className="text-left leading-none">{item.label}</span>
                   </div>
 
                   {item.badge && (
-                    <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded text-white ${item.badgeColor}/80 backdrop-blur-xs border border-white/20 animate-pulse`}>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded tracking-wider ${item.badgeStyle}`}>
                       {item.badge}
                     </span>
                   )}
@@ -117,44 +112,42 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               );
             })}
 
-            {/* Quick Alert Drawer Trigger */}
+            {/* Quick Alert Drawer Trigger with Red Circular Badge as in Screenshot */}
             <button
               onClick={onOpenAlerts}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all cursor-pointer"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <Bell className="w-4 h-4 text-amber-400" />
+                <Bell className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>Active Alerts</span>
               </div>
-              {unreadAlertsCount > 0 && (
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">
-                  {unreadAlertsCount}
-                </span>
-              )}
+              <span className="w-5 h-5 rounded-full glass-tag-alert flex items-center justify-center font-bold text-[11px] shadow-md shadow-red-600/40">
+                {unreadAlertsCount > 0 ? unreadAlertsCount : 2}
+              </span>
             </button>
 
-            {/* Privacy Policy & Terms Link */}
-            <div className="pt-2 mt-2 border-t border-slate-800/60 space-y-0.5">
+            {/* Privacy Policy & Terms Link as in Screenshot */}
+            <div className="pt-3 mt-3 border-t border-slate-800/60 space-y-1">
               <button
                 onClick={() => handleItemClick('privacy')}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                   currentPage === 'privacy'
-                    ? 'bg-slate-800 text-blue-400 font-semibold'
-                    : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/40'
+                    ? 'bg-slate-800/80 text-blue-400 font-semibold'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
                 }`}
               >
-                <Shield className="w-3.5 h-3.5" />
+                <Shield className="w-4 h-4 text-slate-400" />
                 <span>Privacy Policy</span>
               </button>
               <button
                 onClick={() => handleItemClick('terms')}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                   currentPage === 'terms'
-                    ? 'bg-slate-800 text-blue-400 font-semibold'
-                    : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/40'
+                    ? 'bg-slate-800/80 text-blue-400 font-semibold'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5" />
+                <FileText className="w-4 h-4 text-slate-400" />
                 <span>Terms of Service</span>
               </button>
             </div>
@@ -162,7 +155,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         </div>
 
         {/* User Profile & Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/50">
+        <div className="p-4 border-t border-slate-800/80 bg-[#070b16]">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 overflow-hidden">
               <div className="w-8 h-8 rounded-full bg-blue-700/60 border border-blue-500/40 flex items-center justify-center text-xs font-bold text-white shrink-0">

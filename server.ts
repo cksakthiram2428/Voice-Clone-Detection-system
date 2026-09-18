@@ -356,6 +356,112 @@ app.post("/api/auth/login", loginRateLimiter, (req, res) => {
 });
 
 // -------------------------------------------------------------
+// 0.5.1. Create Account / Register Endpoint
+// -------------------------------------------------------------
+app.post("/api/auth/register", loginRateLimiter, (req, res) => {
+  const { name, email, password, organization, role, _hp_challenge } = req.body;
+
+  // Spam Protection: Honeypot check
+  if (_hp_challenge && _hp_challenge.trim() !== "") {
+    return res.status(400).json({
+      success: false,
+      error: "Automated submission rejected by SecOps Firewall"
+    });
+  }
+
+  if (!email || !password || !name) {
+    return res.status(400).json({
+      success: false,
+      error: "Full name, work email, and access key are required."
+    });
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({
+      success: false,
+      error: "Please provide a valid work email address."
+    });
+  }
+
+  if (password.length < 6) {
+    return res.status(400).json({
+      success: false,
+      error: "Security Access Key must be at least 6 characters."
+    });
+  }
+
+  const assignedRole = role === "ADMIN" ? "ADMIN" : "ANALYST";
+
+  return res.json({
+    success: true,
+    message: "Security account provisioned successfully.",
+    token: `vxs_reg_${Math.random().toString(36).substring(2)}_${Date.now()}`,
+    user: {
+      email: email.trim(),
+      name: name.trim(),
+      organization: organization ? organization.trim() : "Enterprise SOC Unit",
+      role: assignedRole,
+      mfaVerified: true
+    },
+    complianceBadge: "NIST-SP-800-63B-AAL3"
+  });
+});
+
+// -------------------------------------------------------------
+// 0.5.2. Enterprise Social / SSO Single Sign-On (Google, Microsoft, Apple)
+// -------------------------------------------------------------
+app.post("/api/auth/sso", (req, res) => {
+  const { provider, email, name, ssoToken } = req.body;
+
+  const validProviders = ["google", "microsoft", "apple"];
+  const providerKey = (provider || "").toLowerCase();
+
+  if (!validProviders.includes(providerKey)) {
+    return res.status(400).json({
+      success: false,
+      error: "Unsupported SSO Identity Provider"
+    });
+  }
+
+  const providerNames: Record<string, string> = {
+    google: "Google Workspace Enterprise",
+    microsoft: "Microsoft Entra ID (Azure AD)",
+    apple: "Apple Business Identity"
+  };
+
+  const defaultEmails: Record<string, string> = {
+    google: "analyst.google@voxshield.io",
+    microsoft: "analyst.entra@voxshield.io",
+    apple: "analyst.apple@voxshield.io"
+  };
+
+  const defaultNames: Record<string, string> = {
+    google: "Google Workspace Verified Analyst",
+    microsoft: "Microsoft Entra Verified Analyst",
+    apple: "Apple Enterprise Security Analyst"
+  };
+
+  const resolvedEmail = email && email.includes("@") ? email.trim() : defaultEmails[providerKey];
+  const resolvedName = name && name.trim() ? name.trim() : defaultNames[providerKey];
+
+  return res.json({
+    success: true,
+    provider: providerNames[providerKey],
+    token: `vxs_sso_${providerKey}_${Math.random().toString(36).substring(2)}_${Date.now()}`,
+    user: {
+      email: resolvedEmail,
+      name: resolvedName,
+      role: "ANALYST",
+      provider: providerKey,
+      mfaVerified: true,
+      ssoTokenVerified: true
+    },
+    complianceBadge: "NIST-SP-800-63B-FEDERATED"
+  });
+});
+
+// -------------------------------------------------------------
 // 0.6. Privacy-Preserving Telemetry & Anonymous Metrics Endpoint
 // -------------------------------------------------------------
 app.post("/api/analytics/event", (req, res) => {

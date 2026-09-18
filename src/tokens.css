@@ -203,7 +203,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* Translucent Glass Utilities */
+/* Translucent Glass Utilities & Tags */
 .glass-button {
   background-color: rgba(9, 13, 22, 0.65) !important;
   backdrop-filter: blur(12px) !important;
@@ -220,11 +220,53 @@ body {
   box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
 }
 
-.glass-tag {
-  background-color: rgba(15, 23, 42, 0.65) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+/* Glassmorphic Tags, Badges & Pills */
+.glass-tag,
+.terminal-badge,
+.tag-pill,
+[class*="badge"],
+span[class*="rounded"][class*="border"],
+span[class*="rounded-full"][class*="border"],
+span[class*="bg-"][class*="rounded"] {
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.glass-tag-live {
+  background: rgba(176, 42, 107, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(244, 114, 182, 0.45) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(176, 42, 107, 0.4) !important;
+}
+
+.glass-tag-gemini {
+  background: rgba(37, 99, 235, 0.88) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(147, 197, 253, 0.45) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(37, 99, 235, 0.4) !important;
+}
+
+.glass-tag-train {
+  background: rgba(30, 41, 59, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(100, 116, 139, 0.6) !important;
+  color: #CBD5E1 !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+}
+
+.glass-tag-alert {
+  background: rgba(220, 38, 38, 0.9) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(252, 165, 165, 0.4) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(220, 38, 38, 0.45) !important;
 }
 
 /* High Density scrollbar styling */
