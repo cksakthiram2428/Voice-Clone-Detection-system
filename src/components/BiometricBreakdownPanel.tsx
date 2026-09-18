@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Waves, 
   Wind, 
@@ -9,9 +9,13 @@ import {
   HelpCircle,
   TrendingDown,
   TrendingUp,
-  Fingerprint
+  Fingerprint,
+  Sparkles,
+  Info
 } from 'lucide-react';
 import { BiometricMetrics, EnrolledVoiceprint } from '../types';
+import { TagDetailsModal } from './TagDetailsModal';
+import { TagDetailInfo, getTagDetailInfo } from '../data/tagDetails';
 
 interface BiometricBreakdownPanelProps {
   metrics: BiometricMetrics;
@@ -24,6 +28,8 @@ export const BiometricBreakdownPanel: React.FC<BiometricBreakdownPanelProps> = (
   enrolledProfile,
   isSynthetic
 }) => {
+  const [selectedTagInfo, setSelectedTagInfo] = useState<TagDetailInfo | null>(null);
+
   return (
     <div className="terminal-card bg-white border border-slate-200 shadow-sm space-y-4 rounded-xl">
       
@@ -44,18 +50,29 @@ export const BiometricBreakdownPanel: React.FC<BiometricBreakdownPanelProps> = (
       <div className="grid grid-cols-1 gap-3">
         
         {/* Layer 1: Acoustic Vocoder Artifacts */}
-        <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div 
+          onClick={() => {
+            const isAnom = metrics.vocoderArtifactScore > 60;
+            setSelectedTagInfo(getTagDetailInfo(
+              isAnom ? 'HIGH ANOMALY' : 'CLEAN NATURAL', 
+              'Acoustic Vocoder Sensor', 
+              metrics.vocoderArtifactScore, 
+              '30%'
+            ));
+          }}
+          className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5 hover:border-blue-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between">
             <span className="font-mono-code text-[11px] text-slate-800 font-bold uppercase flex items-center gap-1.5 whitespace-nowrap">
               <Cpu className="w-3.5 h-3.5 text-rose-600" />
               VOCODER ARTIFACTS
             </span>
-            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight ${
+            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight transition-transform group-hover:scale-105 ${
               metrics.vocoderArtifactScore > 60 
                 ? 'bg-rose-100 border-rose-300 text-rose-800' 
                 : 'bg-blue-50 border-blue-300 text-blue-800'
             }`}>
-              {metrics.vocoderArtifactScore > 60 ? 'DETECTED' : 'CLEAN'}
+              {metrics.vocoderArtifactScore > 60 ? 'DETECTED ↗' : 'CLEAN ↗'}
             </span>
           </div>
 
@@ -89,18 +106,29 @@ export const BiometricBreakdownPanel: React.FC<BiometricBreakdownPanelProps> = (
         </div>
 
         {/* Layer 2: Prosodic & Laryngeal Micro-Tremor */}
-        <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div 
+          onClick={() => {
+            const isFlat = metrics.microTremorHz < 4;
+            setSelectedTagInfo(getTagDetailInfo(
+              isFlat ? 'ROBOTIC MONOTONE' : 'ORGANIC CADENCE', 
+              'Laryngeal Prosody & Tremor', 
+              isFlat ? 88 : 18, 
+              '25%'
+            ));
+          }}
+          className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5 hover:border-blue-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between">
             <span className="font-mono-code text-[11px] text-slate-800 font-bold uppercase flex items-center gap-1.5 whitespace-nowrap">
               <ActivitySquare className="w-3.5 h-3.5 text-slate-700" />
               LARYNGEAL PROSODY
             </span>
-            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight ${
+            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight transition-transform group-hover:scale-105 ${
               metrics.microTremorHz < 4 
                 ? 'bg-rose-100 border-rose-300 text-rose-800' 
                 : 'bg-blue-50 border-blue-300 text-blue-800'
             }`}>
-              {metrics.microTremorHz < 4 ? 'MACHINE FLAT' : 'ORGANIC'}
+              {metrics.microTremorHz < 4 ? 'MACHINE FLAT ↗' : 'ORGANIC ↗'}
             </span>
           </div>
 
@@ -132,18 +160,29 @@ export const BiometricBreakdownPanel: React.FC<BiometricBreakdownPanelProps> = (
         </div>
 
         {/* Layer 3: Respiratory & Respiration Voids */}
-        <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div 
+          onClick={() => {
+            const isVoid = metrics.naturalBreathRatePerMin === 0;
+            setSelectedTagInfo(getTagDetailInfo(
+              isVoid ? 'SYNTHETIC PHONEMES' : 'CLEAN NATURAL', 
+              'Glottal Respiration Sensor', 
+              isVoid ? 92 : 12, 
+              '20%'
+            ));
+          }}
+          className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5 hover:border-blue-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between">
             <span className="font-mono-code text-[11px] text-slate-800 font-bold uppercase flex items-center gap-1.5 whitespace-nowrap">
               <Wind className="w-3.5 h-3.5 text-blue-600" />
               RESPIRATORY GLOTTAL
             </span>
-            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight ${
+            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight transition-transform group-hover:scale-105 ${
               metrics.naturalBreathRatePerMin === 0 
                 ? 'bg-rose-100 border-rose-300 text-rose-800' 
                 : 'bg-blue-50 border-blue-300 text-blue-800'
             }`}>
-              {metrics.naturalBreathRatePerMin === 0 ? 'SYNTHETIC VOID' : 'NATURAL AIR'}
+              {metrics.naturalBreathRatePerMin === 0 ? 'SYNTHETIC VOID ↗' : 'NATURAL AIR ↗'}
             </span>
           </div>
 
@@ -175,18 +214,29 @@ export const BiometricBreakdownPanel: React.FC<BiometricBreakdownPanelProps> = (
         </div>
 
         {/* Layer 4: Formant Fingerprint & Baseline Delta */}
-        <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div 
+          onClick={() => {
+            const isDivergent = metrics.enrolledDistanceCosine < 0.85;
+            setSelectedTagInfo(getTagDetailInfo(
+              isDivergent ? 'DIVERGENT EMBEDDING' : 'MATCH ENROLLED', 
+              'Speaker Consistency', 
+              isDivergent ? 84 : 14, 
+              '25%'
+            ));
+          }}
+          className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5 hover:border-blue-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between">
             <span className="font-mono-code text-[11px] text-slate-800 font-bold uppercase flex items-center gap-1.5 whitespace-nowrap">
               <Fingerprint className="w-3.5 h-3.5 text-blue-600" />
               ENROLLED MATCH DELTA
             </span>
-            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight ${
+            <span className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border font-bold shadow-2xs whitespace-nowrap tracking-tight transition-transform group-hover:scale-105 ${
               metrics.enrolledDistanceCosine < 0.85 
                 ? 'bg-rose-100 border-rose-300 text-rose-800' 
                 : 'bg-blue-50 border-blue-300 text-blue-800'
             }`}>
-              {(metrics.enrolledDistanceCosine * 100).toFixed(0)}% MATCH
+              {(metrics.enrolledDistanceCosine * 100).toFixed(0)}% MATCH ↗
             </span>
           </div>
 
@@ -213,6 +263,13 @@ export const BiometricBreakdownPanel: React.FC<BiometricBreakdownPanelProps> = (
         </div>
 
       </div>
+
+      {/* Pop-up modal */}
+      <TagDetailsModal
+        isOpen={!!selectedTagInfo}
+        onClose={() => setSelectedTagInfo(null)}
+        tagInfo={selectedTagInfo}
+      />
 
     </div>
   );

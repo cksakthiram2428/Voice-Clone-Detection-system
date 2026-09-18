@@ -381,6 +381,7 @@ export default function App() {
               caseId={currentCaseId}
               onBack={() => handleNavigate('history')}
               onOpenReportModal={() => setIsForensicReportOpen(true)}
+              onNavigateToCopilot={() => handleNavigate('copilot')}
             />
           )}
 

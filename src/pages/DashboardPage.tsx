@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { 
   PhoneCall, 
   ShieldAlert, 
@@ -31,6 +33,7 @@ interface DashboardPageProps {
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogout, user }) => {
+  const [isLoading, setIsLoading] = useState(true);
   const [cases, setCases] = useState(() => caseRegistry.getAllCases());
   const [latestFrame, setLatestFrame] = useState<LiveEnsembleTelemetryFrame | null>(() => {
     const history = caseRegistry.getLiveTelemetryHistory();
@@ -38,6 +41,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
   });
 
   useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 300);
     const unsubCases = caseRegistry.subscribeToCases(() => {
       setCases(caseRegistry.getAllCases());
     });
@@ -45,10 +49,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
       setLatestFrame(frame);
     });
     return () => {
+      clearTimeout(timer);
       unsubCases();
       unsubTelemetry();
     };
   }, []);
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
 
   const totalAnalyzed = 1428 + (cases.length - 3);
   const highRiskCount = cases.filter(c => c.overallRiskScore >= 60).length + 83;
@@ -76,10 +85,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
   ];
 
   return (
-    <div className="space-y-6 text-slate-100">
+    <motion.div 
+      initial={{ opacity: 0, y: 12 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} 
+      className="space-y-6 text-slate-100 animate-in fade-in duration-700 slide-in-from-bottom-2"
+    >
       
       {/* 1. Terminal Command Masthead / Breadcrumb Navigation Archetype */}
-      <div className="bg-[#090d16] border border-slate-800/80 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+      <div className="bg-[#090d16] border border-slate-800/80 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono animate-in fade-in duration-700">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -478,6 +492,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onLogo
         </div>
       </div>
 
-    </div>
+    </motion.div>
   );
 };

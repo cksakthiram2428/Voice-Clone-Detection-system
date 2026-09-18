@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { motion } from 'motion/react';
 import { 
   Upload, 
   FileAudio, 
@@ -231,7 +232,12 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div 
+      initial={{ opacity: 0, y: 12 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} 
+      className="space-y-6 text-slate-100 animate-in fade-in duration-700 slide-in-from-bottom-2"
+    >
 
       {/* Header */}
       <div className="bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -827,6 +833,6 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
         </div>
       )}
 
-    </div>
+    </motion.div>
   );
 };

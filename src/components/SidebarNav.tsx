@@ -97,10 +97,10 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleItemClick(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer backdrop-blur-md ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                      ? 'bg-blue-600/80 backdrop-blur-md border border-blue-400/30 text-white shadow-md shadow-blue-600/20'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent hover:border-slate-700/50'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -109,7 +109,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   </div>
 
                   {item.badge && (
-                    <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded text-white ${item.badgeColor} animate-pulse`}>
+                    <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded text-white ${item.badgeColor}/80 backdrop-blur-xs border border-white/20 animate-pulse`}>
                       {item.badge}
                     </span>
                   )}

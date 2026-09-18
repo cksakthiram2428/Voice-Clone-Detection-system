@@ -7,3 +7,20 @@
   }
 }
 
+/* Translucent Glassy Styling for All Buttons, Tags, Badges & Pills */
+button, 
+.btn-workbench, 
+[role="button"] {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Translucent glass backdrop filter for badges and tags */
+.glass-tag,
+.terminal-badge,
+.glass-pill,
+span[class*="rounded"] {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+

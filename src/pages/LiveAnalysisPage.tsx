@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
 import { 
   Mic, 
   MicOff, 
@@ -27,6 +28,10 @@ import {
 import { caseRegistry, LiveEnsembleTelemetryFrame } from '../utils/caseRegistry';
 import { createRealWorldAudioSample, RealWorldAudioPreset } from '../utils/audioAnalyzer';
 import { api } from '../services/api';
+import { TagDetailsModal } from '../components/TagDetailsModal';
+import { InteractiveModelTag } from '../components/InteractiveModelTag';
+import { TagDetailInfo, getTagDetailInfo } from '../data/tagDetails';
+import { CustomModelSandbox } from '../components/CustomModelSandbox';
 
 interface LiveAnalysisPageProps {
   onOpenReportModal: () => void;
@@ -37,6 +42,7 @@ export const LiveAnalysisPage: React.FC<LiveAnalysisPageProps> = ({
   onOpenReportModal,
   onNavigateToCase
 }) => {
+  const [selectedTagInfo, setSelectedTagInfo] = useState<TagDetailInfo | null>(null);
   // Mode: Real mic analysis vs Demo simulation
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(true);
@@ -369,7 +375,12 @@ export const LiveAnalysisPage: React.FC<LiveAnalysisPageProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div 
+      initial={{ opacity: 0, y: 12 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} 
+      className="space-y-6 text-slate-100 animate-in fade-in duration-700 slide-in-from-bottom-2"
+    >
 
       {/* Top Status Header */}
       <div className="bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -484,6 +495,9 @@ export const LiveAnalysisPage: React.FC<LiveAnalysisPageProps> = ({
           </button>
         </div>
       )}
+
+      {/* Custom Colab/Kaggle ONNX Model Ingestion Sandbox */}
+      <CustomModelSandbox />
 
       {/* Real-World Audio Test to Ensemble Fusion Stream Runner */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
@@ -827,34 +841,83 @@ export const LiveAnalysisPage: React.FC<LiveAnalysisPageProps> = ({
 
         {/* Live Ensemble Weights Matrix */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center">
+          <div 
+            onClick={() => {
+              const score = telemetryLog[0]?.cnnScore ?? Math.min(99, Math.round(riskScore * 1.05));
+              setSelectedTagInfo(getTagDetailInfo(score >= 60 ? 'HIGH ANOMALY' : 'CLEAN NATURAL', 'Spectrogram CNN', score, '30%'));
+            }}
+            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center hover:border-blue-500/60 transition-all cursor-pointer group"
+          >
             <span className="text-[10px] font-mono text-slate-500 block">CNN Anomaly (30%)</span>
-            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200">
+            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200 block">
               {telemetryLog[0]?.cnnScore ?? Math.min(99, Math.round(riskScore * 1.05))}%
             </span>
+            <span className="text-[9px] font-mono text-blue-500 dark:text-blue-400 group-hover:underline">
+              Inspect Tag ↗
+            </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center">
+
+          <div 
+            onClick={() => {
+              const score = telemetryLog[0]?.wav2vec2Score ?? Math.min(98, Math.round(riskScore * 0.98));
+              setSelectedTagInfo(getTagDetailInfo(score >= 60 ? 'SYNTHETIC PHONEMES' : 'NATURAL', 'Wav2Vec2 Deep Speech', score, '25%'));
+            }}
+            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center hover:border-blue-500/60 transition-all cursor-pointer group"
+          >
             <span className="text-[10px] font-mono text-slate-500 block">Wav2Vec2 Glitch (25%)</span>
-            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200">
+            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200 block">
               {telemetryLog[0]?.wav2vec2Score ?? Math.min(98, Math.round(riskScore * 0.98))}%
             </span>
+            <span className="text-[9px] font-mono text-blue-500 dark:text-blue-400 group-hover:underline">
+              Inspect Tag ↗
+            </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center">
+
+          <div 
+            onClick={() => {
+              const score = telemetryLog[0]?.prosodyScore ?? Math.max(15, Math.round(riskScore * 0.88));
+              setSelectedTagInfo(getTagDetailInfo(score >= 60 ? 'ROBOTIC MONOTONE' : 'ORGANIC CADENCE', 'Prosody & Pitch Model', score, '20%'));
+            }}
+            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center hover:border-blue-500/60 transition-all cursor-pointer group"
+          >
             <span className="text-[10px] font-mono text-slate-500 block">Prosody Void (20%)</span>
-            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200">
+            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200 block">
               {telemetryLog[0]?.prosodyScore ?? Math.max(15, Math.round(riskScore * 0.88))}%
             </span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center">
-            <span className="text-[10px] font-mono text-slate-500 block">Speaker Vector (15%)</span>
-            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200">
-              {telemetryLog[0]?.speakerScore ?? (riskScore >= 60 ? 38 : 94)}%
+            <span className="text-[9px] font-mono text-blue-500 dark:text-blue-400 group-hover:underline">
+              Inspect Tag ↗
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center col-span-2 sm:col-span-1">
+
+          <div 
+            onClick={() => {
+              const score = telemetryLog[0]?.speakerScore ?? (riskScore >= 60 ? 38 : 94);
+              setSelectedTagInfo(getTagDetailInfo(score < 50 ? 'DIVERGENT EMBEDDING' : 'MATCH ENROLLED', 'Speaker Consistency', score, '15%'));
+            }}
+            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center hover:border-blue-500/60 transition-all cursor-pointer group"
+          >
+            <span className="text-[10px] font-mono text-slate-500 block">Speaker Vector (15%)</span>
+            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200 block">
+              {telemetryLog[0]?.speakerScore ?? (riskScore >= 60 ? 38 : 94)}%
+            </span>
+            <span className="text-[9px] font-mono text-blue-500 dark:text-blue-400 group-hover:underline">
+              Inspect Tag ↗
+            </span>
+          </div>
+
+          <div 
+            onClick={() => {
+              const score = telemetryLog[0]?.contextScore ?? (riskScore >= 80 ? 85 : 20);
+              setSelectedTagInfo(getTagDetailInfo(score >= 60 ? 'HIGH RISK INTENT' : 'LOW RISK', 'Context Trigger NLP', score, '10%'));
+            }}
+            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-center col-span-2 sm:col-span-1 hover:border-blue-500/60 transition-all cursor-pointer group"
+          >
             <span className="text-[10px] font-mono text-slate-500 block">Context Trigger (10%)</span>
-            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200">
+            <span className="text-base font-black font-mono text-slate-800 dark:text-slate-200 block">
               {telemetryLog[0]?.contextScore ?? (riskScore >= 80 ? 85 : 20)}%
+            </span>
+            <span className="text-[9px] font-mono text-blue-500 dark:text-blue-400 group-hover:underline">
+              Inspect Tag ↗
             </span>
           </div>
         </div>
@@ -967,6 +1030,13 @@ export const LiveAnalysisPage: React.FC<LiveAnalysisPageProps> = ({
         </div>
       </div>
 
-    </div>
+      {/* Forensic Tag Detail & Acoustic Harmonics Pop-up Modal Window */}
+      <TagDetailsModal
+        isOpen={!!selectedTagInfo}
+        onClose={() => setSelectedTagInfo(null)}
+        tagInfo={selectedTagInfo}
+      />
+
+    </motion.div>
   );
 };

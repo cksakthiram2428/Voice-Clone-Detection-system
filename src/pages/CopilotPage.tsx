@@ -217,38 +217,38 @@ Please verify vocoder phase continuity and check if the 8-12Hz laryngeal micro-t
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-slate-100 animate-in fade-in duration-700 slide-in-from-bottom-2">
       
       {/* Top Header & Context Binder Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#090d16] border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20 shrink-0">
             <Bot className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-normal font-serif text-white tracking-tight">
                 Aegis-Vox AI Forensic Copilot
               </h1>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-950 text-blue-400 border border-blue-800">
-                GEMINI 3.8 FLASH
+                GEMINI 3.7 FLASH
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              Project-Tailored Conversational Voice Defense & Acoustic Deep Learning Investigator
+            <p className="text-xs text-slate-400 font-sans">
+              Project-Tailored Conversational Voice Defense &amp; Acoustic Deep Learning Investigator
             </p>
           </div>
         </div>
 
         {/* Linked Case Dropdown & Quick Control */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
+          <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 font-mono">
             <Shield className="w-3.5 h-3.5 text-blue-400" />
-            <span className="text-xs font-mono text-slate-400">Linked Case:</span>
+            <span className="text-xs text-slate-400">Linked Case:</span>
             <select
               value={selectedCaseId}
               onChange={(e) => handleCaseChange(e.target.value)}
-              className="bg-transparent text-xs font-mono font-bold text-white outline-none cursor-pointer"
+              className="bg-transparent text-xs font-bold text-white outline-none cursor-pointer"
             >
               {allCases.map(c => (
                 <option key={c.id} value={c.id} className="bg-slate-900 text-white">
@@ -260,7 +260,7 @@ Please verify vocoder phase continuity and check if the 8-12Hz laryngeal micro-t
 
           <button
             onClick={handleClearThread}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-colors cursor-pointer"
             title="Reset Chat Session"
           >
             <RefreshCw className="w-4 h-4" />
@@ -268,11 +268,24 @@ Please verify vocoder phase continuity and check if the 8-12Hz laryngeal micro-t
         </div>
       </div>
 
-      {/* Main 2-Column Forensic Workspace Grid */}
+      {/* Main 2-Column Asymmetric Workspace Grid: Wide-Left Chat (8 cols) & Narrow-Right Telemetry (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Left Column: Active Forensic Case Telemetry & Knowledge Modules (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
+        {/* Left Main Workspace: Interactive Chat Container (8 cols) */}
+        <div className="lg:col-span-8 bg-[#090d16] border border-slate-800 rounded-2xl flex flex-col h-[650px] shadow-sm overflow-hidden">
+          
+          {/* Chat Header */}
+          <div className="p-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+            <div className="flex items-center gap-2 font-mono text-xs">
+              <Terminal className="w-4 h-4 text-blue-400" />
+              <span className="font-bold text-slate-200">VOX_FORENSIC_SESSION_01</span>
+              <span className="text-slate-600">|</span>
+              <span className="text-emerald-400 font-medium">AGENT_READY</span>
+            </div>
+            <div className="text-[10px] font-mono text-slate-500">
+              {messages.length} messages
+            </div>
+          </div>
           
           {/* Active Case Telemetry Card */}
           {activeCase && (
