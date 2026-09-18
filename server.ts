@@ -203,46 +203,32 @@ async function callGeminiWithResilience(
     maxOutputTokens?: number;
   }
 ): Promise<{ text: string; modelUsed: string } | null> {
-  const models = ["gemini-3.8-flash", "gemini-3.1-flash-lite"];
+  const models = ["gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"];
   
   for (const model of models) {
-    // Up to 2 attempts per model with backoff
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const config: any = {};
-        if (baseConfig.systemInstruction) config.systemInstruction = baseConfig.systemInstruction;
-        if (baseConfig.responseMimeType) config.responseMimeType = baseConfig.responseMimeType;
-        if (typeof baseConfig.temperature === "number") config.temperature = baseConfig.temperature;
-        if (typeof baseConfig.maxOutputTokens === "number") config.maxOutputTokens = baseConfig.maxOutputTokens;
+    // 1 attempt per model during high-demand periods to failover fast across models
+    try {
+      const config: any = {};
+      if (baseConfig.systemInstruction) config.systemInstruction = baseConfig.systemInstruction;
+      if (baseConfig.responseMimeType) config.responseMimeType = baseConfig.responseMimeType;
+      if (typeof baseConfig.temperature === "number") config.temperature = baseConfig.temperature;
+      if (typeof baseConfig.maxOutputTokens === "number") config.maxOutputTokens = baseConfig.maxOutputTokens;
 
-        const response = await ai.models.generateContent({
-          model,
-          contents: baseConfig.contents,
-          config: Object.keys(config).length > 0 ? config : undefined
-        });
+      const response = await ai.models.generateContent({
+        model,
+        contents: baseConfig.contents,
+        config: Object.keys(config).length > 0 ? config : undefined
+      });
 
-        if (response && typeof response.text === "string" && response.text.trim().length > 0) {
-          return { text: response.text, modelUsed: model };
-        }
-      } catch (err: any) {
-        const errMsg = err?.message || String(err);
-        const isTransient = 
-          errMsg.includes("503") || 
-          errMsg.includes("UNAVAILABLE") || 
-          errMsg.includes("high demand") || 
-          errMsg.includes("429") || 
-          errMsg.includes("RESOURCE_EXHAUSTED");
-
-        console.warn(`[Gemini Resilience] ${model} attempt ${attempt + 1} encountered: ${errMsg.substring(0, 150)}`);
-
-        if (isTransient && attempt === 0) {
-          // Quick jittered backoff before second attempt
-          await new Promise(r => setTimeout(r, 400 + Math.random() * 300));
-        } else {
-          // Move to next model if transient or fatal
-          break;
-        }
+      if (response && typeof response.text === "string" && response.text.trim().length > 0) {
+        return { text: response.text, modelUsed: model };
       }
+    } catch (err: any) {
+      const errMsg = err?.message || String(err);
+      // Log cleanly without throwing fatal uncaught exceptions
+      console.warn(`[Gemini Resilience] ${model} unavailable (${errMsg.includes('503') ? 'High demand spike 503' : errMsg.substring(0, 80)}), transitioning to next fallback...`);
+      // Brief jittered pause before testing the next model in the pool
+      await new Promise(r => setTimeout(r, 200 + Math.random() * 200));
     }
   }
 
