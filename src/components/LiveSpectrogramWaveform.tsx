@@ -301,7 +301,7 @@ export const LiveSpectrogramWaveform: React.FC<LiveSpectrogramWaveformProps> = (
 
         // Anomaly Label Tag on canvas
         ctx.fillStyle = '#DC2626';
-        ctx.font = 'bold 10px "Plus Jakarta Sans", sans-serif';
+        ctx.font = 'bold 10px "Segoe UI", sans-serif';
         ctx.fillText('⚠ VOCODER PHASE DISCONTINUITY (3.8-4.2 kHz)', glitchStart + 6, 20);
       }
 
