@@ -29,15 +29,25 @@
     <meta name="twitter:description" content="Real-time AI voice clone and deepfake detection workbench for security analysts, banking fraud prevention, and executive call verification." />
     <meta name="twitter:image" content="/og-image.svg" />
 
-    <!-- Fonts: Unified Segoe UI Font -->
-    <style>
-      @font-face {
-        font-family: 'Segoe UI';
-        font-style: normal;
-        font-weight: 400;
-        src: local('Segoe UI'), local('SegoeUI');
+    <!-- Fonts: Fraunces (display), DM Sans (body), IBM Plex Mono (tabular readouts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "VoxShield",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "All",
+        "description": "Real-time AI voice clone and deepfake detection workbench for security analysts, banking fraud prevention, and executive call verification."
       }
-    </style>
+    </script>
   </head>
   <body class="bg-slate-900 text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
     <div id="root"></div>

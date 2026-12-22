@@ -43,23 +43,24 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateToTraining }) =>
   return (
     <div className="space-y-6">
 
-      {/* Header */}
-      <div className="bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#0B1A18] text-white rounded-2xl p-6 border border-[#18322F] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
-            SECURITY OPERATIONS CENTER ADMIN
+          <span className="text-xs text-teal-300 font-medium">
+            Operations Administration
           </span>
-          <h1 className="text-2xl font-black tracking-tight mt-1">Infrastructure & Model Health</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1
+            className="text-2xl sm:text-3xl font-medium tracking-[-0.015em] mt-1"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Infrastructure &amp; Model Health
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
             Distributed inference cluster health, model runtime registry, and immutable tamper logs.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-mono font-bold flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Cluster Status: Optimal (3/3 Nodes)
-          </span>
+        <div className="text-xs font-mono text-teal-300 shrink-0">
+          3 / 3 edge nodes active
         </div>
       </div>
 

@@ -26,6 +26,9 @@ import { caseRegistry, RegisteredCase } from '../utils/caseRegistry';
 import { TagDetailsModal } from '../components/TagDetailsModal';
 import { InteractiveModelTag } from '../components/InteractiveModelTag';
 import { TagDetailInfo, getTagDetailInfo } from '../data/tagDetails';
+import { motion } from 'motion/react';
+import { CaseProfileSkeleton } from '../components/LoadingSkeletons';
+import { useToast } from '../components/ToastContext';
 
 interface CaseDetailsPageProps {
   caseId: string;
@@ -45,7 +48,9 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'MODELS' | 'EVIDENCE' | 'SPECTROGRAM'>('OVERVIEW');
   const [flaggedAsFalsePositive, setFlaggedAsFalsePositive] = useState(false);
   const [selectedTagInfo, setSelectedTagInfo] = useState<TagDetailInfo | null>(null);
-  
+  const [isLoadingCase, setIsLoadingCase] = useState(true);
+  const { showToast } = useToast();
+
   // Dynamic Case Record from Central Registry
   const [caseData, setCaseData] = useState<RegisteredCase>(() => caseRegistry.getCase(caseId));
 
@@ -55,10 +60,12 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
+    setIsLoadingCase(true);
     const freshData = caseRegistry.getCase(caseId);
     setCaseData(freshData);
     setIsPlaying(false);
     setCurrentTime(0);
+    const loadTimer = window.setTimeout(() => setIsLoadingCase(false), 260);
 
     if (audioRef.current) {
       audioRef.current.pause();
@@ -80,6 +87,7 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
     }
 
     return () => {
+      window.clearTimeout(loadTimer);
       if (audioRef.current) {
         audioRef.current.pause();
       }
@@ -135,8 +143,17 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
     return `${mins}:${s}`;
   };
 
+  if (isLoadingCase) {
+    return <CaseProfileSkeleton />;
+  }
+
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      className="space-y-6"
+    >
 
       {/* Navigation & Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -150,11 +167,21 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setFlaggedAsFalsePositive(!flaggedAsFalsePositive)}
+            onClick={() => {
+              const next = !flaggedAsFalsePositive;
+              setFlaggedAsFalsePositive(next);
+              showToast({
+                type: next ? 'warning' : 'info',
+                title: next ? 'Flagged as false positive' : 'False-positive flag removed',
+                message: next
+                  ? `Case ${caseData.id} queued for secondary model review.`
+                  : `Case ${caseData.id} restored to standard status.`
+              });
+            }}
             className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 ${
               flaggedAsFalsePositive
-                ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-300'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+                ? 'bg-amber-950/70 text-amber-300 border-amber-700'
+                : 'bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800'
             }`}
           >
             <Flag className="w-3.5 h-3.5" />
@@ -224,26 +251,37 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
         </div>
       </div>
 
-      {/* Forensic Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 text-xs font-semibold overflow-x-auto">
+      {/* Forensic Navigation Tabs with smooth layoutId indicator */}
+      <div className="flex items-center gap-1 border-b border-slate-800 pb-2 text-xs font-semibold overflow-x-auto" role="tablist" aria-label="Case detail sections">
         {[
           { id: 'OVERVIEW', label: 'Case Overview & Forensic Timeline' },
           { id: 'MODELS', label: 'Multi-Model Neural Breakdown' },
           { id: 'SPECTROGRAM', label: 'Spectrogram & Acoustic Formants' },
           { id: 'EVIDENCE', label: 'Evidentiary Explainability' }
-        ].map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id as typeof activeTab)}
-            className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === tab.id
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        ].map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              className={`relative px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
+                isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="case-tab-active-bg"
+                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-blue-600 shadow-xs"
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: OVERVIEW */}
@@ -489,8 +527,8 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
             </div>
             <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded border ${
               isSafe 
-                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 text-emerald-400 border-emerald-300 dark:border-emerald-800'
-                : 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400 border-red-300 dark:border-red-800'
+                ? 'bg-emerald-950/70 text-emerald-300 border-emerald-800'
+                : 'bg-red-950/70 text-red-300 border-red-800'
             }`}>
               {isSafe ? 'Continuous Natural Formant Dispersion' : 'Neural Vocoder Discontinuity Detected'}
             </span>
@@ -599,6 +637,6 @@ export const CaseDetailsPage: React.FC<CaseDetailsPageProps> = ({
         onNavigateToSpectrogram={() => setActiveTab('SPECTROGRAM')}
       />
 
-    </div>
+    </motion.div>
   );
 };

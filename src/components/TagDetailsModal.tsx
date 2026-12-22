@@ -91,7 +91,7 @@ export const TagDetailsModal: React.FC<TagDetailsModalProps> = ({
 
       {/* Main Glassy Modal Card */}
       <div 
-        className={`relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-[#090d16]/95 backdrop-blur-2xl border border-slate-700/80 rounded-2xl ${glowClass} text-slate-100 overflow-hidden z-10 animate-in zoom-in-95 duration-250`}
+        className={`relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-[#0B1A18]/96 backdrop-blur-2xl border border-[#284743] rounded-2xl ${glowClass} text-slate-100 overflow-hidden z-10 animate-in zoom-in-95 duration-250`}
         onClick={(e) => e.stopPropagation()}
       >
         

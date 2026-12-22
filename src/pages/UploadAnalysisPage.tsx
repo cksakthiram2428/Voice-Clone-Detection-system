@@ -1,30 +1,32 @@
-import React, { useState, useRef } from 'react';
-import { motion } from 'motion/react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { 
   Upload, 
   FileAudio, 
   CheckCircle2, 
   AlertTriangle, 
   ShieldAlert, 
-  Activity, 
   Play, 
   Pause, 
   ChevronRight, 
   ArrowRight,
-  Sparkles,
   FileText,
-  Volume2
+  Bot,
+  Layers
 } from 'lucide-react';
 import { 
   analyzeAudioFile, 
-  createSampleWavBlob, 
   createRealWorldAudioSample,
   RealWorldAudioPreset,
   AcousticAnalysisResult 
 } from '../utils/audioAnalyzer';
 import { caseRegistry } from '../utils/caseRegistry';
 import { api } from '../services/api';
-import { Bot, Cpu, Layers } from 'lucide-react';
+import { useToast } from '../components/ToastContext';
+import { trackEvent } from '../utils/analytics';
+import { InteractiveWaveformPanel } from '../components/InteractiveWaveformPanel';
+import { EASE_OUT_EXPO } from '../utils/motionConfig';
+import { LiquidGlassPanel, LiquidGlassCard } from '../components/LiquidGlass';
 
 interface UploadAnalysisPageProps {
   onNavigateToCase: (caseId: string) => void;
@@ -35,6 +37,7 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
   onNavigateToCase,
   onOpenReportModal
 }) => {
+  const { showToast } = useToast();
   const [dragActive, setDragActive] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [contextNote, setContextNote] = useState('');
@@ -45,11 +48,49 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
   const [caseId, setCaseId] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const [deepAiResult, setDeepAiResult] = useState<any | null>(null);
   const [hfResult, setHfResult] = useState<any | null>(null);
   const [sampleMeta, setSampleMeta] = useState<Record<string, any> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+
+  const ensureAudioElement = useCallback((): HTMLAudioElement | null => {
+    if (!file) return null;
+    if (audioRef.current) return audioRef.current;
+
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+    }
+    const url = URL.createObjectURL(file);
+    audioUrlRef.current = url;
+    const audio = new Audio(url);
+    audio.playbackRate = playbackRate;
+    audio.ontimeupdate = () => setAudioCurrentTime(audio.currentTime);
+    audio.onended = () => {
+      setIsPlayingAudio(false);
+      setAudioCurrentTime(0);
+    };
+    audioRef.current = audio;
+    return audio;
+  }, [file, playbackRate]);
+
+  useEffect(() => {
+    // Clean up previous audio element whenever file changes or unmounts
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current);
+        audioUrlRef.current = null;
+      }
+    };
+  }, [file]);
 
   const steps = [
     'Ingesting Audio & Normalizing VAD',
@@ -91,7 +132,13 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
     const isValid = validExtensions.some(ext => name.endsWith(ext));
 
     if (!isValid) {
-      setError('Unsupported audio format. Please upload .wav, .mp3, .m4a, .flac, or .ogg.');
+      const msg = 'Unsupported audio format. Please upload .wav, .mp3, .m4a, .flac, or .ogg.';
+      setError(msg);
+      showToast({
+        type: 'warning',
+        title: 'Unsupported audio file',
+        message: msg
+      });
       return;
     }
 
@@ -174,9 +221,32 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
         file,
         contextNote
       );
+
+      trackEvent('audio_analysis_completed', {
+        riskScore: analysis.calculatedRiskScore,
+        riskLevel: analysis.riskLevel
+      });
+
+      const verdictVariant =
+        analysis.calculatedRiskScore >= 70
+          ? 'error'
+          : analysis.calculatedRiskScore >= 45
+          ? 'warning'
+          : 'success';
+
+      showToast({
+        type: verdictVariant,
+        title: `Analysis complete (${analysis.riskLevel})`,
+        message: `Case ${generatedId} scored ${analysis.calculatedRiskScore}/100 synthetic likelihood.`
+      });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Analysis failed.';
       setError(`Audio processing error: ${message}`);
+      showToast({
+        type: 'error',
+        title: 'Audio processing failed',
+        message
+      });
     } finally {
       setIsAnalyzing(false);
     }
@@ -205,6 +275,12 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
     } else {
       setContextNote('Routine customer support call regarding standard branch banking hours and routing numbers.');
     }
+
+    showToast({
+      type: 'info',
+      title: 'Sample loaded',
+      message: `${metadata?.modelName || 'Reference audio'} sample ready for analysis.`
+    });
   };
 
   const handleSampleAudio = (sampleType: 'CLONE_CEO' | 'GENUINE') => {
@@ -212,35 +288,59 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
   };
 
   const toggleAudioPlayback = () => {
-    if (!file) return;
-    if (!audioRef.current) {
-      const url = URL.createObjectURL(file);
-      const audio = new Audio(url);
-      audio.onended = () => setIsPlayingAudio(false);
-      audioRef.current = audio;
-    }
+    const audio = ensureAudioElement();
+    if (!audio) return;
+
     if (isPlayingAudio) {
-      audioRef.current.pause();
+      audio.pause();
       setIsPlayingAudio(false);
     } else {
-      audioRef.current.play().then(() => {
-        setIsPlayingAudio(true);
-      }).catch(() => {
-        setIsPlayingAudio(false);
-      });
+      audio.playbackRate = playbackRate;
+      audio
+        .play()
+        .then(() => setIsPlayingAudio(true))
+        .catch(() => setIsPlayingAudio(false));
     }
+  };
+
+  const handleSeekAudio = (timeSec: number) => {
+    const audio = ensureAudioElement();
+    if (!audio) return;
+    const clamped = Math.max(0, timeSec);
+    audio.currentTime = clamped;
+    setAudioCurrentTime(clamped);
+  };
+
+  const handlePlaybackRateChange = (rate: number) => {
+    setPlaybackRate(rate);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = rate;
+    }
+  };
+
+  const handleJumpToSegment = (startSec: number) => {
+    const audio = ensureAudioElement();
+    if (!audio) return;
+    audio.currentTime = Math.max(0, startSec);
+    setAudioCurrentTime(Math.max(0, startSec));
+    audio.playbackRate = playbackRate;
+    audio
+      .play()
+      .then(() => setIsPlayingAudio(true))
+      .catch(() => setIsPlayingAudio(false));
   };
 
   return (
     <motion.div 
-      initial={{ opacity: 0, y: 12 }} 
+      initial={{ opacity: 0, y: 8 }} 
       animate={{ opacity: 1, y: 0 }} 
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} 
-      className="space-y-6 text-slate-100 animate-in fade-in duration-700 slide-in-from-bottom-2"
+      transition={{ duration: 0.28, ease: EASE_OUT_EXPO }} 
+      className="space-y-6 text-slate-100"
     >
 
       {/* Header */}
-      <div className="bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <LiquidGlassPanel className="text-white shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
             OFFLINE & BATCH TRIAGE PIPELINE
@@ -258,7 +358,7 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
             className="px-2.5 py-1.5 rounded-lg bg-red-950 text-red-300 hover:bg-red-900 border border-red-800 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
             title="ElevenLabs Multilingual v2 Voice Cloning"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping" />
+            <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
             <span>ElevenLabs v2 Clone</span>
           </button>
           <button
@@ -284,7 +384,8 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
             <span>Genuine Human Voice</span>
           </button>
         </div>
-      </div>
+        </div>
+      </LiquidGlassPanel>
 
       {error && (
         <div className="p-4 bg-red-950/60 border border-red-800 rounded-xl text-red-200 text-xs flex items-center gap-2.5">
@@ -297,7 +398,7 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
         {/* Left Drag & Drop Container */}
-        <div className="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+        <LiquidGlassCard className="lg:col-span-8 p-5 sm:p-6">
           
           <div
             onDragEnter={handleDrag}
@@ -305,31 +406,31 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
             onDragOver={handleDrag}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all ${
+            className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 ${
               dragActive 
-                ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 scale-[0.99]' 
-                : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 hover:bg-slate-50/50 dark:hover:bg-slate-800/40'
+                ? 'border-cyan-400 bg-cyan-950/25 scale-[0.995]' 
+                : 'border-slate-700/90 hover:border-blue-500/70 hover:bg-slate-900/50'
             }`}
           >
             <input
               ref={fileInputRef}
               type="file"
-              accept=".wav,.mp3,.m4a,.flac,.ogg"
+              accept=".wav,.mp3,.m4a,.flac,.ogg,.webm"
               onChange={handleFileChange}
               className="hidden"
             />
 
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3 shadow-xs">
-              <Upload className="w-7 h-7" />
+            <div className="w-12 h-12 mx-auto rounded-xl bg-blue-600/15 border border-blue-500/30 text-cyan-400 flex items-center justify-center mb-3">
+              <Upload className="w-6 h-6" />
             </div>
 
             {file ? (
               <div>
-                <span className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center justify-center gap-2">
-                  <FileAudio className="w-4 h-4 text-blue-600" />
+                <span className="text-sm font-bold text-slate-100 flex items-center justify-center gap-2 break-all">
+                  <FileAudio className="w-4 h-4 text-cyan-400 shrink-0" />
                   {file.name}
                 </span>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-400 mt-1 tabular-nums">
                   Size: {(file.size / (1024 * 1024)).toFixed(2)} MB &bull; Click or drop another to replace
                 </p>
                 <div className="mt-3 flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
@@ -438,61 +539,85 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
             </button>
           </div>
 
-        </div>
+        </LiquidGlassCard>
 
         {/* Right Pipeline Step Progress Tracker */}
-        <div className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+        <LiquidGlassCard className="lg:col-span-4 p-5 sm:p-6">
+          <div className="flex flex-col justify-between h-full">
           <div>
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 mb-4">
-              ANALYSIS PIPELINE STAGES
-            </h2>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">
+                Analysis Pipeline
+              </h2>
+              <span className="text-[11px] font-mono text-cyan-400 tabular-nums">
+                {Math.min(6, currentStep)} / 6
+              </span>
+            </div>
 
-            <div className="space-y-4">
+            {/* Animated progress rail */}
+            <div className="h-1 w-full bg-slate-900 rounded-full overflow-hidden mb-5">
+              <motion.div
+                initial={false}
+                animate={{ scaleX: Math.min(1, currentStep / steps.length) }}
+                transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+                style={{ transformOrigin: 'left center' }}
+                className="h-full w-full bg-cyan-400 rounded-full"
+              />
+            </div>
+
+            <div className="space-y-3.5">
               {steps.map((st, idx) => {
                 const stepNum = idx + 1;
                 const isFinished = currentStep > stepNum;
                 const isCurrent = currentStep === stepNum;
                 return (
                   <div key={idx} className="flex items-center gap-3">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-all ${
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold shrink-0 transition-colors duration-200 ${
                       isFinished
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-emerald-500 text-slate-950'
                         : isCurrent
-                        ? 'bg-blue-600 text-white animate-pulse ring-4 ring-blue-500/20'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                        ? 'bg-cyan-400 text-slate-950 ring-4 ring-cyan-500/20'
+                        : 'bg-slate-900 border border-slate-800 text-slate-500'
                     }`}>
-                      {isFinished ? <CheckCircle2 className="w-4 h-4" /> : stepNum}
+                      {isFinished ? <CheckCircle2 className="w-3.5 h-3.5" /> : stepNum}
                     </div>
-                    <div>
-                      <span className={`text-xs font-semibold ${
-                        isCurrent 
-                          ? 'text-blue-600 dark:text-blue-400' 
-                          : isFinished 
-                          ? 'text-slate-800 dark:text-slate-200' 
-                          : 'text-slate-400'
-                      }`}>
-                        {st}
-                      </span>
-                    </div>
+                    <span className={`text-xs transition-colors ${
+                      isCurrent 
+                        ? 'text-cyan-300 font-semibold' 
+                        : isFinished 
+                        ? 'text-slate-200' 
+                        : 'text-slate-500'
+                    }`}>
+                      {st}
+                    </span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 text-[11px] text-slate-500 mt-6">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">Privacy Guarantee:</span>
-            <p className="mt-0.5">Zero-retention mode active. Audio waveform buffers are freed immediately after acoustic feature vector generation.</p>
+          <div className="p-3 bg-[#071110] rounded-xl border border-[#18322F] text-[11px] text-slate-400 mt-6">
+            <span className="font-semibold text-slate-200">Zero-retention processing</span>
+            <p className="mt-0.5 leading-relaxed">Audio buffers are processed in memory and released immediately after feature extraction.</p>
           </div>
-        </div>
+          </div>
+        </LiquidGlassCard>
 
       </div>
 
       {/* Analysis Results Display (Shown when processing finishes) */}
+      <AnimatePresence>
       {result && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-lg space-y-6">
+        <motion.div
+          key={caseId}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.34, ease: EASE_OUT_EXPO }}
+          className="lg-surface lg-surface-elevated rounded-2xl p-5 sm:p-6 shadow-lg space-y-6"
+        >
           
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/90">
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-bold border border-blue-300 dark:border-blue-800">
@@ -531,47 +656,51 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
           </div>
 
           {/* Metrics Overview Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-[11px] font-mono text-slate-500 uppercase">Calculated Risk Score</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 tabular-nums">
+            <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+              <span className="text-[11px] font-mono text-slate-400 uppercase">Estimated Risk Score</span>
               <div className={`text-2xl font-black font-mono mt-1 ${
-                result.calculatedRiskScore >= 70 ? 'text-red-600 dark:text-red-400' :
-                result.calculatedRiskScore >= 45 ? 'text-amber-600 dark:text-amber-400' :
-                'text-emerald-600 dark:text-emerald-400'
+                result.calculatedRiskScore >= 70 ? 'text-red-400' :
+                result.calculatedRiskScore >= 45 ? 'text-amber-400' :
+                'text-emerald-400'
               }`}>
                 {result.calculatedRiskScore} / 100
               </div>
-              <span className="text-[10px] text-slate-400">Ensemble Weighted Result</span>
+              <span className="text-[10px] text-slate-400">Statistical likelihood score</span>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-[11px] font-mono text-slate-500 uppercase">Audio Duration</span>
-              <div className="text-2xl font-black text-slate-800 dark:text-slate-200 font-mono mt-1">
+            <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+              <span className="text-[11px] font-mono text-slate-400 uppercase">Audio Duration</span>
+              <div className="text-2xl font-black text-slate-100 font-mono mt-1">
                 {result.duration}s
               </div>
               <span className="text-[10px] text-slate-400">{result.sampleRate} Hz &bull; {result.channels} ch</span>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-[11px] font-mono text-slate-500 uppercase">Spectral Centroid</span>
-              <div className="text-2xl font-black text-blue-600 dark:text-blue-400 font-mono mt-1">
+            <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+              <span className="text-[11px] font-mono text-slate-400 uppercase">Spectral Centroid</span>
+              <div className="text-2xl font-black text-cyan-400 font-mono mt-1">
                 {result.spectralCentroidHz} Hz
               </div>
               <span className="text-[10px] text-slate-400">
-                {result.indicators?.spectralCutoffDetected ? 'Unnatural cutoff observed' : 'Natural human distribution'}
+                {result.indicators?.spectralCutoffDetected ? 'Unnatural cutoff observed' : 'Natural distribution'}
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <span className="text-[11px] font-mono text-slate-500 uppercase">Zero-Crossing Rate</span>
-              <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono mt-1">
+            <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+              <span className="text-[11px] font-mono text-slate-400 uppercase">Zero-Crossing Rate</span>
+              <div className="text-2xl font-black text-blue-400 font-mono mt-1">
                 {result.zeroCrossingRate}
               </div>
               <span className="text-[10px] text-slate-400">
-                {result.indicators?.vocoderPhaseGlitchDetected ? 'Vocoder phase jitter marker' : 'Physiological baseline'}
+                {result.indicators?.vocoderPhaseGlitchDetected ? 'Vocoder phase marker' : 'Physiological baseline'}
               </span>
             </div>
           </div>
+
+          <p className="text-[11px] text-slate-400 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2">
+            Note: Scores represent statistical likelihood across acoustic heuristics (Authentic, Suspicious, Synthetic, or Inconclusive) and should be paired with secondary identity verification for high-value actions.
+          </p>
 
           {/* Deepfake Telemetry Indicators */}
           {result.indicators && (
@@ -777,12 +906,22 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
                       </p>
                     </div>
 
-                    <button
-                      onClick={() => onNavigateToCase(caseId)}
-                      className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
-                    >
-                      Inspect Spectrogram
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToSegment(seg.start)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] tabular-nums transition-colors cursor-pointer"
+                      >
+                        Play {seg.start}s
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigateToCase(caseId)}
+                        className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold text-xs transition-colors cursor-pointer"
+                      >
+                        Inspect
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -808,30 +947,38 @@ export const UploadAnalysisPage: React.FC<UploadAnalysisPageProps> = ({
             )}
           </div>
 
-          {/* Waveform Visualization Preview */}
+          {/* Interactive Scrubbable Waveform & Spectral Envelope */}
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">
-                RECONSTRUCTED PCM WAVEFORM ENVELOPE
+                Interactive Waveform &amp; Spectrum
               </span>
-              <span className="text-xs font-mono text-slate-500">100 Normalized Points</span>
+              <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                Click or drag timeline &bull; Arrow keys to seek
+              </span>
             </div>
 
-            <div className="h-20 bg-slate-950 rounded-xl p-2 flex items-end justify-between gap-0.5 overflow-hidden border border-slate-800">
-              {result.waveformPoints.map((pt, i) => (
-                <div
-                  key={i}
-                  style={{ height: `${Math.max(8, pt * 90)}%` }}
-                  className={`flex-1 rounded-2xs ${
-                    i > 25 && i < 65 ? 'bg-red-500' : 'bg-blue-400'
-                  }`}
-                />
-              ))}
-            </div>
+            <InteractiveWaveformPanel
+              waveformPoints={result.waveformPoints}
+              duration={result.duration}
+              sampleRate={result.sampleRate}
+              calculatedRiskScore={result.calculatedRiskScore}
+              suspiciousSegments={result.suspiciousSegments}
+              spectralCentroidHz={result.spectralCentroidHz}
+              highFreqRatio={result.highFreqRatio}
+              zeroCrossingRate={result.zeroCrossingRate}
+              currentTime={audioCurrentTime}
+              isPlaying={isPlayingAudio}
+              playbackRate={playbackRate}
+              onTogglePlay={toggleAudioPlayback}
+              onSeek={handleSeekAudio}
+              onPlaybackRateChange={handlePlaybackRateChange}
+            />
           </div>
 
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
     </motion.div>
   );

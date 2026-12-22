@@ -11,6 +11,8 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { AuditLogEntry } from '../types';
+import { ModalDialog } from './ModalDialog';
+import { useToast } from './ToastContext';
 
 interface AuditLogsModalProps {
   isOpen: boolean;
@@ -25,8 +27,7 @@ export const AuditLogsModal: React.FC<AuditLogsModalProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  if (!isOpen) return null;
+  const { showToast } = useToast();
 
   const filteredLogs = logs.filter(l => 
     l.analyst.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -43,17 +44,19 @@ export const AuditLogsModal: React.FC<AuditLogsModalProps> = ({
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    showToast({ type: 'success', title: 'Audit trail exported', message: `${logs.length} records saved as JSON.` });
   };
 
   const handleCopyHash = (hash: string, id: string) => {
     navigator.clipboard.writeText(hash);
     setCopiedId(id);
+    showToast({ type: 'info', title: 'SHA-256 hash copied', message: hash.slice(0, 22) + '…' });
     setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="w-full max-w-4xl bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden font-sans flex flex-col max-h-[92vh]">
+    <ModalDialog isOpen={isOpen} onClose={onClose} titleId="audit-logs-modal-title" maxWidthClass="max-w-4xl">
+      <div className="w-full bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden font-sans flex flex-col max-h-[90vh]">
         
         {/* Header */}
         <div className="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
@@ -62,7 +65,7 @@ export const AuditLogsModal: React.FC<AuditLogsModalProps> = ({
               <History className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-mono font-bold text-sm text-slate-900 uppercase tracking-wide flex items-center gap-2">
+              <h3 id="audit-logs-modal-title" className="font-mono font-bold text-sm text-slate-900 uppercase tracking-wide flex items-center gap-2">
                 FORENSIC AUDIT TRAIL
                 <span className="text-[9px] bg-blue-50 border border-blue-300 text-blue-800 px-1.5 py-0.2 rounded font-bold tracking-tight">
                   IMMUTABLE
@@ -192,6 +195,6 @@ export const AuditLogsModal: React.FC<AuditLogsModalProps> = ({
         </div>
 
       </div>
-    </div>
+    </ModalDialog>
   );
 };

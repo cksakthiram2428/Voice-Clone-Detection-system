@@ -1,17 +1,13 @@
 import express from "express";
 import path from "path";
-import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 // Trust proxy for secure headers behind Cloud Run / reverse proxy
 app.set('trust proxy', 1);
@@ -28,6 +24,16 @@ app.use((req, res, next) => {
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "microphone=(self), camera=(), geolocation=()");
   
+  // Force HTTPS redirect in production behind reverse proxy
+  if (
+    process.env.NODE_ENV === "production" &&
+    req.headers["x-forwarded-proto"] === "http" &&
+    !req.hostname.includes("localhost") &&
+    !req.hostname.includes("127.0.0.1")
+  ) {
+    return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+  }
+
   // Custom Security Posture Telemetry
   res.setHeader("X-VoxShield-SecOps", "FIPS-140-3-AUDITED; ZERO-AUDIO-PERSISTENCE");
   next();
@@ -952,6 +958,111 @@ app.post("/api/ml/train-epoch", async (req, res) => {
     });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// -------------------------------------------------------------
+// 6. Paginated & Searchable Detection History API
+// -------------------------------------------------------------
+interface HistoryRecord {
+  caseId: string;
+  date: string;
+  duration: string;
+  caller: string;
+  account: string;
+  riskScore: number;
+  riskLevel: "CRITICAL" | "HIGH" | "SAFE";
+  indicator: string;
+  language: string;
+  status: string;
+}
+
+const HISTORY_DATASET: HistoryRecord[] = [
+  { caseId: "VX-2026-00941", date: "Today, 09:41 UTC", duration: "00:48", caller: "Vikram Malhotra (Apex Holdings)", account: "Corporate Reserve Wire #9410-B", riskScore: 87, riskLevel: "CRITICAL", indicator: "Vocoder Phase Discontinuity (3.8 kHz)", language: "Indian English", status: "Terminated by Rule #402" },
+  { caseId: "VX-2026-00940", date: "Today, 09:12 UTC", duration: "01:24", caller: "Priya Sharma (Retail Account)", account: "Savings Account #1128", riskScore: 18, riskLevel: "SAFE", indicator: "Organic Laryngeal Micro-Tremor", language: "Hindi / English", status: "Verified Caller" },
+  { caseId: "CALL-2026-8894", date: "Today, 08:30 UTC", duration: "00:48", caller: "Arthur Sterling (CEO Desk)", account: "Global Treasury #9402-4820", riskScore: 94, riskLevel: "CRITICAL", indicator: "Zero Micro-Tremor Flatline", language: "English (US)", status: "SecOps Intercept & Lock" },
+  { caseId: "VX-2026-00938", date: "Yesterday, 17:50 UTC", duration: "02:10", caller: "Ananya Roy (International Wire)", account: "Commercial Account #7741", riskScore: 24, riskLevel: "SAFE", indicator: "Authentic Vocal Formants Match", language: "Bengali / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00937", date: "Yesterday, 16:15 UTC", duration: "00:45", caller: "Regional Branch Director", account: "Vault Authorization Code", riskScore: 79, riskLevel: "HIGH", indicator: "Speaker Inconsistency & Audio Splice", language: "Marathi / English", status: "Escalated to Supervisor" },
+  { caseId: "VX-2026-00936", date: "Yesterday, 14:20 UTC", duration: "01:05", caller: "Customer Support Transfer", account: "Credit Card Limit Increase", riskScore: 32, riskLevel: "SAFE", indicator: "Standard Cellular Compression", language: "Kannada / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00935", date: "Yesterday, 12:08 UTC", duration: "01:17", caller: "Elena Rostova (Treasury Ops)", account: "FX Settlement Desk #3309", riskScore: 91, riskLevel: "CRITICAL", indicator: "HiFi-GAN Frame Stitching Artifact", language: "English (UK)", status: "Wire Hold Enforced" },
+  { caseId: "VX-2026-00934", date: "Yesterday, 10:42 UTC", duration: "00:54", caller: "Marcus Vance (VP Procurement)", account: "Vendor Payout #8821-C", riskScore: 68, riskLevel: "HIGH", indicator: "Formant F2 Drift (+118 Hz)", language: "English (US)", status: "Step-Up Challenge Sent" },
+  { caseId: "VX-2026-00933", date: "Sep 17, 19:22 UTC", duration: "03:04", caller: "David Chen (Private Banking)", account: "Wealth Trust #5012", riskScore: 14, riskLevel: "SAFE", indicator: "Consistent Respiration Cadence", language: "Mandarin / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00932", date: "Sep 17, 16:40 UTC", duration: "00:39", caller: "Hannah Abbott (Payroll Lead)", account: "ACH Batch Override #209", riskScore: 84, riskLevel: "CRITICAL", indicator: "RVC v2 Pitch Contour Flattening", language: "English (US)", status: "Blocked & Logged" },
+  { caseId: "VX-2026-00931", date: "Sep 17, 14:11 UTC", duration: "01:48", caller: "Sanjay Mehta (Board Advisor)", account: "Capital Call #6114", riskScore: 73, riskLevel: "HIGH", indicator: "Dry Diffusion Noise Floor", language: "Indian English", status: "Under Analyst Review" },
+  { caseId: "VX-2026-00930", date: "Sep 17, 11:05 UTC", duration: "02:32", caller: "Claire Dubois (EMEA Finance)", account: "SEPA Escrow #9011", riskScore: 21, riskLevel: "SAFE", indicator: "Natural Room Reverberation", language: "French / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00929", date: "Sep 16, 20:15 UTC", duration: "00:51", caller: "Jonathan Price (IT Helpdesk)", account: "MFA Token Reset #1049", riskScore: 92, riskLevel: "CRITICAL", indicator: "ElevenLabs High-Band Cutoff", language: "English (US)", status: "SecOps Intercept & Lock" },
+  { caseId: "VX-2026-00928", date: "Sep 16, 17:38 UTC", duration: "01:12", caller: "Nadia Al-Mansoor (Sovereign Desk)", account: "Liquidity Line #4408", riskScore: 29, riskLevel: "SAFE", indicator: "Biometric Match (0.96 Cosine)", language: "Arabic / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00927", date: "Sep 16, 15:02 UTC", duration: "01:03", caller: "Thomas Wright (Legal Counsel)", account: "M&A Retainer Wire #7290", riskScore: 77, riskLevel: "HIGH", indicator: "Unscripted Challenge Lag (490 ms)", language: "English (UK)", status: "Escalated to Supervisor" },
+  { caseId: "VX-2026-00926", date: "Sep 16, 12:19 UTC", duration: "00:46", caller: "Mei-Ling Zhou (Supply Chain)", account: "Supplier Escrow #3892", riskScore: 88, riskLevel: "CRITICAL", indicator: "Synthetic Glottal Pulse Regularity", language: "Cantonese / English", status: "Wire Hold Enforced" },
+  { caseId: "VX-2026-00925", date: "Sep 15, 18:45 UTC", duration: "02:55", caller: "Carlos Mendoza (LatAm Ops)", account: "Operating Reserve #5519", riskScore: 19, riskLevel: "SAFE", indicator: "Harmonic Roll-Off Verified", language: "Spanish / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00924", date: "Sep 15, 14:30 UTC", duration: "00:58", caller: "Lukas Weber (Frankfurt Desk)", account: "TARGET2 Transfer #8012", riskScore: 65, riskLevel: "HIGH", indicator: "Spectral Centroid Shift", language: "German / English", status: "Step-Up Challenge Sent" },
+  { caseId: "VX-2026-00923", date: "Sep 15, 10:14 UTC", duration: "01:36", caller: "Amara Okafor (Risk Officer)", account: "Compliance Audit #1924", riskScore: 16, riskLevel: "SAFE", indicator: "Authentic Vocal Formants Match", language: "English (NG)", status: "Verified Caller" },
+  { caseId: "VX-2026-00922", date: "Sep 14, 21:08 UTC", duration: "00:41", caller: "Kenji Takahashi (APAC CFO)", account: "JPY Treasury #6740", riskScore: 95, riskLevel: "CRITICAL", indicator: "Neural Vocoder Jitter Spike", language: "Japanese / English", status: "SecOps Intercept & Lock" },
+  { caseId: "VX-2026-00921", date: "Sep 14, 16:52 UTC", duration: "01:28", caller: "Rachel Green (Merchant Acq)", account: "Settlement Batch #3028", riskScore: 27, riskLevel: "SAFE", indicator: "Standard Cellular Compression", language: "English (US)", status: "Verified Caller" },
+  { caseId: "VX-2026-00920", date: "Sep 14, 11:37 UTC", duration: "00:52", caller: "Oliver Grant (Executive Assist)", account: "Corporate Card Override #445", riskScore: 71, riskLevel: "HIGH", indicator: "Missing Breath Intervals", language: "English (UK)", status: "Under Analyst Review" },
+  { caseId: "VX-2026-00919", date: "Sep 13, 19:03 UTC", duration: "02:02", caller: "Sofia Rossi (Milan Branch)", account: "Commercial Credit #2298", riskScore: 22, riskLevel: "SAFE", indicator: "Organic Laryngeal Micro-Tremor", language: "Italian / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00918", date: "Sep 13, 15:26 UTC", duration: "00:44", caller: "Ibrahim Hassan (Trade Finance)", account: "Letter of Credit #7103", riskScore: 86, riskLevel: "CRITICAL", indicator: "StyleTTS2 Latent Residual", language: "Arabic / English", status: "Blocked & Logged" },
+  { caseId: "VX-2026-00917", date: "Sep 13, 09:49 UTC", duration: "01:15", caller: "Grace Kim (Seoul Desk)", account: "FX Margin Call #5190", riskScore: 63, riskLevel: "HIGH", indicator: "Unvoiced Whisper Phase Drift", language: "Korean / English", status: "Step-Up Challenge Sent" },
+  { caseId: "VX-2026-00916", date: "Sep 12, 18:17 UTC", duration: "02:41", caller: "Henrik Lindqvist (Nordic Ops)", account: "Treasury Sweep #8341", riskScore: 15, riskLevel: "SAFE", indicator: "Biometric Match (0.98 Cosine)", language: "Swedish / English", status: "Verified Caller" },
+  { caseId: "VX-2026-00915", date: "Sep 12, 13:54 UTC", duration: "00:37", caller: "Patricia Gomez (HR Director)", account: "Executive Bonus Wire #1102", riskScore: 89, riskLevel: "CRITICAL", indicator: "Zero Micro-Tremor Flatline", language: "Spanish / English", status: "Wire Hold Enforced" },
+  { caseId: "VX-2026-00914", date: "Sep 12, 08:20 UTC", duration: "01:33", caller: "Robert Hayes (Audit Chair)", account: "External Counsel Retainer #920", riskScore: 31, riskLevel: "SAFE", indicator: "Natural Room Reverberation", language: "English (US)", status: "Verified Caller" }
+];
+
+app.get("/api/history", async (req, res) => {
+  try {
+    const rawPage = Number.parseInt(String(req.query.page ?? "1"), 10);
+    const rawLimit = Number.parseInt(String(req.query.limit ?? "8"), 10);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 50) : 8;
+    const q = String(req.query.q ?? "").trim().toLowerCase().slice(0, 120);
+    const risk = String(req.query.risk ?? "ALL").toUpperCase();
+
+    // Small realistic delay so shimmer skeletons & request cancellation are clearly visible
+    await new Promise((resolve) => setTimeout(resolve, page === 1 ? 360 : 420));
+
+    if (req.query.simulateError === "1") {
+      res.status(503).json({
+        success: false,
+        error: "History index temporarily unavailable. Please retry."
+      });
+      return;
+    }
+
+    const filtered = HISTORY_DATASET.filter((item) => {
+      const matchesRisk =
+        risk === "ALL" ||
+        (risk === "CRITICAL" && item.riskLevel === "CRITICAL") ||
+        (risk === "HIGH" && item.riskLevel === "HIGH") ||
+        (risk === "SAFE" && item.riskLevel === "SAFE");
+
+      if (!matchesRisk) return false;
+      if (!q) return true;
+
+      return (
+        item.caseId.toLowerCase().includes(q) ||
+        item.caller.toLowerCase().includes(q) ||
+        item.account.toLowerCase().includes(q) ||
+        item.indicator.toLowerCase().includes(q) ||
+        item.language.toLowerCase().includes(q) ||
+        item.status.toLowerCase().includes(q)
+      );
+    });
+
+    const total = filtered.length;
+    const start = (page - 1) * limit;
+    const items = filtered.slice(start, start + limit);
+    const hasMore = start + items.length < total;
+
+    res.json({
+      success: true,
+      items,
+      page,
+      limit,
+      total,
+      hasMore
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message || "Failed to load history" });
   }
 });
 

@@ -338,7 +338,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col justify-between p-4 sm:p-6 lg:p-8 selection:bg-blue-600 selection:text-white relative">
+    <div className="min-h-screen bg-[#071110] text-slate-100 flex flex-col justify-between p-4 sm:p-6 lg:p-8 selection:bg-[#0B7A6B] selection:text-white relative">
       
       {/* Top Navigation Bar */}
       <header className="max-w-7xl w-full mx-auto flex items-center justify-between py-2 border-b border-slate-800/80">
@@ -348,10 +348,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-white">VOXSHIELD</span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/80 glass-tag">
-                v2.4
-              </span>
+              <span className="text-sm font-semibold tracking-tight text-white">VoxShield</span>
             </div>
             <p className="text-[10px] text-slate-400 font-medium">Enterprise Voice Security Terminal</p>
           </div>
@@ -375,11 +372,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           {/* Left Column: Context & Editorial Assurance (5 cols) */}
           <div className="lg:col-span-5 space-y-6 text-left">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] text-slate-300 glass-tag">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-blue-400 font-bold">FIPS 140-3</span>
-                <span>&bull;</span>
-                <span>AAL3 Hardened Access</span>
+              <div className="text-[12px] text-teal-300 font-medium">
+                FIPS 140-3 · AAL3 Hardened Access
               </div>
               <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.15]">
                 Continuous Voice Verification Console
@@ -419,7 +413,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           {/* Right Column: Authentication Card with Tabs & SSO (7 cols) */}
-          <div className="lg:col-span-7 bg-[#090d16]/90 border border-slate-700/70 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-5 relative glass-tag">
+          <div className="lg:col-span-7 bg-[#0B1A18]/92 border border-[#284743] rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-5 relative glass-tag">
             
             {/* Tab Switcher: Sign In vs Create Account */}
             <div className="flex items-center p-1 bg-slate-950/80 rounded-xl border border-slate-800">
@@ -444,8 +438,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 }`}
               >
                 <span>Create Account</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-normal">
-                  NEW
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-800 font-medium">
+                  New
                 </span>
               </button>
             </div>
@@ -850,23 +844,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDemoLogin('ANALYST')}
-                  className="p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-850 hover:bg-slate-800/60 border border-slate-800 text-left transition-all cursor-pointer glass-tag"
+                  className="p-2.5 rounded-xl bg-[#071110] hover:bg-[#142C29] border border-[#18322F] text-left transition-colors cursor-pointer"
                 >
-                  <div className="text-blue-400 text-xs font-bold flex items-center gap-1">
+                  <div className="text-teal-300 text-xs font-semibold flex items-center gap-1">
                     <Zap className="w-3.5 h-3.5" /> Fraud Analyst
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">analyst@voxshield.io</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">analyst@voxshield.io</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleDemoLogin('ADMIN')}
-                  className="p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-850 hover:bg-slate-800/60 border border-slate-800 text-left transition-all cursor-pointer glass-tag"
+                  className="p-2.5 rounded-xl bg-[#071110] hover:bg-[#142C29] border border-[#18322F] text-left transition-colors cursor-pointer"
                 >
-                  <div className="text-emerald-400 text-xs font-bold flex items-center gap-1">
+                  <div className="text-teal-200 text-xs font-semibold flex items-center gap-1">
                     <Shield className="w-3.5 h-3.5" /> SecOps Admin
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">admin@voxshield.io</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">admin@voxshield.io</div>
                 </button>
               </div>
             </div>
@@ -881,7 +875,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* ========================================================= */}
       {ssoModal.isOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#090d16] border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5 glass-tag animate-fadeIn">
+          <div className="bg-[#0B1A18] border border-[#284743] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5 glass-tag animate-fadeIn">
             
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
@@ -968,7 +962,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* ========================================================= */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#090d16] border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 glass-tag animate-fadeIn">
+          <div className="bg-[#0B1A18] border border-[#284743] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 glass-tag animate-fadeIn">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-blue-400" />

@@ -132,39 +132,30 @@ Need an instant vocoder phase check or a dynamic step-up challenge question?`,
       {/* Persistent Floating Trigger Button */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-40 p-3.5 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-600/30 hover:scale-105 transition-transform flex items-center gap-2.5 cursor-pointer group"
-          title="Open Aegis-Vox AI Forensic Copilot"
+          className="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-full bg-[#0B7A6B] hover:bg-[#086055] text-white shadow-[0_12px_28px_-8px_rgba(11,122,107,0.55)] border border-teal-300/30 transition-all flex items-center gap-2 cursor-pointer"
+          title="Open Aegis-Vox Forensic Chat"
         >
-          <div className="relative">
-            <Bot className="w-5 h-5" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900 animate-pulse" />
-          </div>
-          <span className="text-xs font-bold font-mono tracking-tight hidden sm:inline">
-            Aegis-Vox AI
+          <Bot className="w-4 h-4" />
+          <span className="text-xs font-medium tracking-tight hidden sm:inline whitespace-nowrap">
+            Forensic Chat
           </span>
         </button>
       )}
 
-      {/* Floating Chat Drawer Window */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-[92vw] sm:w-[420px] h-[580px] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 w-[92vw] sm:w-[420px] h-[560px] bg-[#0B1A18]/96 backdrop-blur-xl border border-[#284743] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200">
           
-          {/* Header */}
-          <div className="p-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+          <div className="p-3.5 bg-[#071110] border-b border-[#18322F] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#0B7A6B] text-white flex items-center justify-center">
                 <Bot className="w-4 h-4" />
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-white">Aegis-Vox AI</span>
-                  <span className="text-[9px] font-mono px-1 rounded bg-blue-950 text-blue-400 border border-blue-800">
-                    FORENSIC
-                  </span>
-                </div>
-                <div className="text-[10px] text-slate-400 font-mono">
-                  Bound: {currentCaseId} &bull; {activeCase?.overallRiskScore}% Risk
+                <div className="text-xs font-semibold text-white">Aegis-Vox Forensic Chat</div>
+                <div className="text-[11px] text-slate-400 font-mono">
+                  {currentCaseId} · {activeCase?.overallRiskScore}% Risk
                 </div>
               </div>
             </div>

@@ -1,48 +1,279 @@
 @import "./tokens.css";
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-  --font-serif: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-  --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Mineral Chalk · Spruce Obsidian · Optical Verdigris Palette */
+  --color-chalk-canvas: #F3F5F4;
+  --color-spruce-ink: #0D211F;
+  --color-optical-verdigris: #0B7A6B;
+  --color-garnet-alert: #9F1239;
+
+  /* Remap legacy slate/blue utilities slightly warmer/cooler toward Spruce Obsidian harmony */
+  --color-slate-950: #071110;
+  --color-slate-900: #0D1F1D;
+  --color-slate-800: #18322F;
+  --color-slate-700: #284743;
+  --color-slate-600: #42605C;
+  --color-slate-500: #65807C;
+  --color-slate-400: #8DA4A0;
+  --color-slate-300: #B9CBC7;
+  --color-slate-200: #D8E3E0;
+  --color-slate-100: #ECF2F1;
+
+  --color-blue-950: #072925;
+  --color-blue-900: #0A3E37;
+  --color-blue-800: #0C564C;
+  --color-blue-700: #0B6A5E;
+  --color-blue-600: #0B7A6B;
+  --color-blue-500: #0F9684;
+  --color-blue-400: #2DD4BF;
+  --color-blue-300: #5EEAD4;
+  --color-blue-200: #99F6E4;
+  --color-blue-100: #CCFBF1;
+
+  --color-indigo-600: #0E6964;
+  --color-indigo-500: #14857E;
+  --color-indigo-400: #38B2AC;
+
+  --color-sky-300: #7DD3C8;
+  --color-sky-200: #B2E6DF;
+  --color-sky-100: #E0F5F2;
 }
 
 @layer base {
   *, ::before, ::after {
     box-sizing: border-box;
-    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
   }
 
-  html, 
-  body, 
-  button, 
-  input, 
-  optgroup, 
-  select, 
-  textarea, 
-  pre, 
-  code, 
-  kbd, 
-  samp {
-    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif !important;
+  html,
+  body {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
   }
 }
 
-/* Translucent Glassy Styling for All Buttons, Tags, Badges & Pills */
-button, 
-.btn-workbench, 
-[role="button"] {
+/* Mineral Chalk Editorial Surface (clean, architectural, zero muddy stains) */
+.editorial-paper {
+  background-color: #F3F5F4;
+  background-image:
+    radial-gradient(ellipse 90% 60% at 82% 18%, rgba(11, 122, 107, 0.06) 0%, transparent 65%),
+    linear-gradient(180deg, #F6F8F7 0%, #F1F4F3 100%);
+  color: #0D211F;
+}
+
+/* Clean opaque header surface on scroll */
+.editorial-glass {
+  background-color: rgba(243, 245, 244, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Preloader curtain sweep */
+@keyframes preloaderLineSweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+.preloader-line {
+  animation: preloaderLineSweep 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.preloader-curtain {
+  transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+/* Layered Masked Text Reveal — generous vertical room so italic descenders (y, g, p, j) NEVER clip */
+@keyframes layerRise {
+  0% {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+@keyframes linearLightUpInk {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.light-up-mask {
+  overflow: hidden;
+  display: block;
+  padding-top: 0.04em;
+  padding-bottom: 0.2em;
+  margin-bottom: 0;
+}
+
+.light-up-layer {
+  display: inline-block;
+  transform: translateY(105%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.light-up-ready .light-up-layer {
+  animation: layerRise 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Linear sheen settling cleanly into Deep Spruce Obsidian (#0D211F) */
+.light-up-ink {
+  background-image: linear-gradient(
+    90deg,
+    #0D211F 0%,
+    #0D211F 36%,
+    #0B7A6B 50%,
+    #14B8A6 58%,
+    #3F6E68 68%,
+    rgba(13, 33, 31, 0.28) 80%,
+    rgba(13, 33, 31, 0.16) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.light-up-ready .light-up-ink {
+  animation:
+    layerRise 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    linearLightUpInk 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--reveal-delay, 0ms), calc(var(--reveal-delay, 0ms) + 60ms);
+}
+
+/* Variant settling cleanly into Optical Verdigris accent word (#0B7A6B) */
+.light-up-accent {
+  background-image: linear-gradient(
+    90deg,
+    #0B7A6B 0%,
+    #0B7A6B 36%,
+    #0F9684 48%,
+    #0D211F 62%,
+    rgba(11, 122, 107, 0.28) 78%,
+    rgba(11, 122, 107, 0.14) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.light-up-ready .light-up-accent {
+  animation:
+    layerRise 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    linearLightUpInk 1.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--reveal-delay, 0ms), calc(var(--reveal-delay, 0ms) + 90ms);
+}
+
+/* Gentle entrance for non-headline hero elements */
+@keyframes softSettle {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-settle {
+  opacity: 0;
+  transform: translateY(16px);
+  will-change: transform, opacity;
+}
+
+.light-up-ready .hero-settle {
+  animation: softSettle 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--reveal-delay, 220ms);
+}
+
+/* Translucent glass backdrop for inner workbench controls */
+.btn-workbench {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Translucent glass backdrop filter for badges and tags */
 .glass-tag,
 .terminal-badge,
-.glass-pill,
-span[class*="rounded"] {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+.glass-pill {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
+/* Shimmer Loading Skeleton Animation (Spruce Obsidian palette) */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(18, 42, 39, 0.85) 0%,
+    rgba(30, 62, 58, 0.92) 45%,
+    rgba(40, 82, 76, 0.8) 55%,
+    rgba(18, 42, 39, 0.85) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-curtain {
+    display: none !important;
+  }
+  .skeleton-shimmer {
+    animation: none !important;
+    background-image: none !important;
+    background-color: rgba(18, 42, 39, 0.85) !important;
+  }
+  .light-up-layer,
+  .hero-settle {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .light-up-ink {
+    background: none !important;
+    -webkit-text-fill-color: #0D211F !important;
+    color: #0D211F !important;
+  }
+  .light-up-accent {
+    background: none !important;
+    -webkit-text-fill-color: #0B7A6B !important;
+    color: #0B7A6B !important;
+  }
+}

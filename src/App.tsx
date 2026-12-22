@@ -1,35 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ShieldAlert, 
-  ShieldCheck, 
-  PhoneOff, 
-  Activity, 
-  Lock, 
-  Volume2, 
-  CheckCircle2, 
-  AlertTriangle,
-  Info,
-  Layers,
-  Terminal,
-  Cpu,
-  Send,
-  Smartphone,
-  Mail,
-  FileText,
-  Radio,
-  KeyRound
-} from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Lock } from 'lucide-react';
 import { 
   CallScenario, 
-  InferenceMode, 
   AlertNotification, 
   AuditLogEntry, 
-  TranscriptEntry,
   MultiChannelConfig,
   DispatchReceipt
 } from './types';
 import { SCENARIOS } from './data/scenarios';
-import { voiceEngine } from './audio/audioEngine';
 import { SidebarNav } from './components/SidebarNav';
 import { TopHeader } from './components/TopHeader';
 import { LoginPage } from './pages/LoginPage';
@@ -54,6 +33,9 @@ import { AlertsAndEscalationDrawer } from './components/AlertsAndEscalationDrawe
 import { MultiChannelAlertModal } from './components/MultiChannelAlertModal';
 import { AuditLogsModal } from './components/AuditLogsModal';
 import { ForensicReportModal } from './components/ForensicReportModal';
+import { ToastProvider, useToast } from './components/ToastContext';
+import { LiquidGlassDefs } from './components/LiquidGlassDefs';
+import { trackEvent } from './utils/analytics';
 
 import { caseRegistry } from './utils/caseRegistry';
 
@@ -74,11 +56,39 @@ export type AppPage =
   | '404'
   | 'login';
 
-export default function App() {
+const PATH_TO_PAGE: Record<string, AppPage> = {
+  '/': 'landing',
+  '/dashboard': 'dashboard',
+  '/live-analysis': 'live-analysis',
+  '/upload-analysis': 'upload-analysis',
+  '/copilot': 'copilot',
+  '/training': 'training',
+  '/history': 'history',
+  '/forensic-report': 'forensic-report',
+  '/settings': 'settings',
+  '/admin': 'admin',
+  '/privacy': 'privacy',
+  '/terms': 'terms',
+  '/login': 'login'
+};
+
+function resolveInitialPage(): AppPage {
+  if (typeof window === 'undefined') return 'landing';
+  const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
+  return PATH_TO_PAGE[normalized] || '404';
+}
+
+function AppContent() {
+  const { showToast } = useToast();
+
   // Routing & Navigation State
-  const [currentPage, setCurrentPage] = useState<AppPage>('landing');
+  const [currentPage, setCurrentPage] = useState<AppPage>(resolveInitialPage);
   const [currentCaseId, setCurrentCaseId] = useState<string>('VX-2026-00941');
   const [isSidebarOpenMobile, setIsSidebarOpenMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    trackEvent('page_view', { page: currentPage });
+  }, [currentPage]);
 
   // User Auth State (Initialized with demo user)
   const [user, setUser] = useState<{ email: string; role: string; name: string } | null>({
@@ -201,19 +211,41 @@ export default function App() {
 
   const handleAcknowledgeAlert = (id: string) => {
     setAlerts(prev => prev.map(a => a.id === id ? { ...a, acknowledged: true } : a));
+    showToast({
+      type: 'info',
+      title: 'Alert acknowledged',
+      message: 'Incident alert moved to reviewed state.'
+    });
   };
 
   const handleAcknowledgeAll = () => {
     setAlerts(prev => prev.map(a => ({ ...a, acknowledged: true })));
+    showToast({
+      type: 'success',
+      title: 'All alerts cleared',
+      message: 'Every open escalation notification has been acknowledged.'
+    });
   };
 
   const handleVerificationComplete = (success: boolean) => {
     setIsStepUpOpen(false);
+    showToast({
+      type: success ? 'success' : 'warning',
+      title: success ? 'Step-up verification passed' : 'Verification inconclusive',
+      message: success
+        ? 'Caller cleared the secondary identity challenge.'
+        : 'Escalate call for manual callback verification.'
+    });
   };
 
   const handleLogout = () => {
     setUser(null);
     setCurrentPage('login');
+    showToast({
+      type: 'info',
+      title: 'Signed out',
+      message: 'Your analyst session has ended safely.'
+    });
   };
 
   const handleNavigate = (page: string, caseId?: string) => {
@@ -288,13 +320,18 @@ export default function App() {
   }
 
   // If user is logged out or visits /login
-  if (currentPage === 'login' || (!user && currentPage !== 'privacy' && currentPage !== 'terms')) {
+  if (currentPage === 'login' || (!user && currentPage !== 'privacy' && currentPage !== 'terms' && currentPage !== '404')) {
     return (
       <>
         <LoginPage 
           onLoginSuccess={(userData) => {
             setUser(userData);
             setCurrentPage('dashboard');
+            showToast({
+              type: 'success',
+              title: 'Session authenticated',
+              message: `Welcome back, ${userData.name}.`
+            });
           }}
           onNavigatePrivacy={() => setCurrentPage('privacy')}
           onNavigateTerms={() => setCurrentPage('terms')}
@@ -306,7 +343,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
+    <div className="dark min-h-screen bg-[#071110] text-slate-100 flex flex-col font-sans selection:bg-[#0B7A6B] selection:text-white">
       
       {/* Sidebar Navigation */}
       <SidebarNav
@@ -321,7 +358,7 @@ export default function App() {
       />
 
       {/* Main Content Area (offset by 64 Tailwind units for desktop sidebar) */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-64 flex flex-col min-h-screen w-full min-w-0">
         
         {/* Top Header */}
         <TopHeader
@@ -338,115 +375,131 @@ export default function App() {
 
         {/* Page Content View Router */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {currentPage === 'dashboard' && (
-            <DashboardPage 
-              onNavigate={handleNavigate}
-              onLogout={handleLogout}
-              user={user}
-            />
-          )}
+          <AnimatePresence mode="wait">
+              <motion.div
+                key={`${currentPage}-${currentPage === 'case' ? currentCaseId : 'view'}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              >
+              {currentPage === 'dashboard' && (
+                <DashboardPage 
+                  onNavigate={handleNavigate}
+                  onLogout={handleLogout}
+                  user={user}
+                />
+              )}
 
-          {currentPage === 'live-analysis' && (
-            <LiveAnalysisPage
-              onOpenReportModal={() => setIsForensicReportOpen(true)}
-              onNavigateToCase={(id) => handleNavigate('case', id)}
-            />
-          )}
+              {currentPage === 'live-analysis' && (
+                <LiveAnalysisPage
+                  onOpenReportModal={() => setIsForensicReportOpen(true)}
+                  onNavigateToCase={(id) => handleNavigate('case', id)}
+                />
+              )}
 
-          {currentPage === 'upload-analysis' && (
-            <UploadAnalysisPage
-              onNavigateToCase={(id) => handleNavigate('case', id)}
-              onOpenReportModal={() => setIsForensicReportOpen(true)}
-            />
-          )}
+              {currentPage === 'upload-analysis' && (
+                <UploadAnalysisPage
+                  onNavigateToCase={(id) => handleNavigate('case', id)}
+                  onOpenReportModal={() => setIsForensicReportOpen(true)}
+                />
+              )}
 
-          {currentPage === 'copilot' && (
-            <CopilotPage
-              initialCaseId={currentCaseId}
-              onNavigateToCase={(id) => handleNavigate('case', id)}
-              onOpenStepUpModal={() => setIsStepUpOpen(true)}
-              onOpenReportModal={() => setIsForensicReportOpen(true)}
-            />
-          )}
+              {currentPage === 'copilot' && (
+                <CopilotPage
+                  initialCaseId={currentCaseId}
+                  onNavigateToCase={(id) => handleNavigate('case', id)}
+                  onOpenStepUpModal={() => setIsStepUpOpen(true)}
+                  onOpenReportModal={() => setIsForensicReportOpen(true)}
+                />
+              )}
 
-          {currentPage === 'history' && (
-            <HistoryPage
-              onNavigateToCase={(id) => handleNavigate('case', id)}
-              onOpenReportModal={() => setIsForensicReportOpen(true)}
-            />
-          )}
+              {currentPage === 'history' && (
+                <HistoryPage
+                  onNavigateToCase={(id) => handleNavigate('case', id)}
+                  onOpenReportModal={() => setIsForensicReportOpen(true)}
+                />
+              )}
 
-          {currentPage === 'case' && (
-            <CaseDetailsPage
-              caseId={currentCaseId}
-              onBack={() => handleNavigate('history')}
-              onOpenReportModal={() => setIsForensicReportOpen(true)}
-              onNavigateToCopilot={() => handleNavigate('copilot')}
-            />
-          )}
+              {currentPage === 'case' && (
+                <CaseDetailsPage
+                  caseId={currentCaseId}
+                  onBack={() => handleNavigate('history')}
+                  onOpenReportModal={() => setIsForensicReportOpen(true)}
+                  onNavigateToCopilot={() => handleNavigate('copilot')}
+                />
+              )}
 
-          {currentPage === 'forensic-report' && (
-            <ForensicReportPage
-              onOpenReportModal={() => setIsForensicReportOpen(true)}
-            />
-          )}
+              {currentPage === 'forensic-report' && (
+                <ForensicReportPage
+                  onOpenReportModal={() => setIsForensicReportOpen(true)}
+                />
+              )}
 
-          {currentPage === 'training' && (
-            <ModelTrainingPage
-              onDeployToEnsemble={(chk) => {
-                console.log('Deployed new model checkpoint to ensemble:', chk);
-              }}
-              onNavigateToLive={() => handleNavigate('live-analysis')}
-            />
-          )}
+              {currentPage === 'training' && (
+                <ModelTrainingPage
+                  onDeployToEnsemble={(chk) => {
+                    showToast({
+                      type: 'success',
+                      title: 'Checkpoint queued',
+                      message: `Model ${chk?.name || 'ensemble'} registered for evaluation.`
+                    });
+                  }}
+                  onNavigateToLive={() => handleNavigate('live-analysis')}
+                />
+              )}
 
-          {currentPage === 'settings' && (
-            <SettingsPage />
-          )}
+              {currentPage === 'settings' && (
+                <SettingsPage />
+              )}
 
-          {currentPage === 'admin' && (
-            <AdminPage onNavigateToTraining={() => handleNavigate('training')} />
-          )}
+              {currentPage === 'admin' && (
+                <AdminPage onNavigateToTraining={() => handleNavigate('training')} />
+              )}
 
-          {currentPage === 'privacy' && (
-            <PrivacyPolicyPage onBack={() => handleNavigate('dashboard')} />
-          )}
+              {currentPage === 'privacy' && (
+                <PrivacyPolicyPage onBack={() => handleNavigate('dashboard')} />
+              )}
 
-          {currentPage === 'terms' && (
-            <TermsPage onBack={() => handleNavigate('dashboard')} />
-          )}
+              {currentPage === 'terms' && (
+                <TermsPage onBack={() => handleNavigate('dashboard')} />
+              )}
 
-          {currentPage === '404' && (
-            <NotFoundPage 
-              onNavigateHome={() => handleNavigate('dashboard')}
-              onNavigateLive={() => handleNavigate('live-analysis')}
-            />
-          )}
+              {currentPage === '404' && (
+                <NotFoundPage 
+                  onNavigateHome={() => handleNavigate('dashboard')}
+                  onNavigateLive={() => handleNavigate('live-analysis')}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </main>
 
         {/* Compliance Footer with verified links */}
-        <footer className="border-t border-slate-900 bg-slate-950/80 px-6 py-4 text-xs font-mono text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3 mt-auto">
+        <footer className="border-t border-[#18322F] bg-[#060E0D] px-6 py-4 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 mt-auto">
           <div className="flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 text-blue-500" />
-            <span>VOXSHIELD ENTERPRISE DEFENSE CORE &bull; ZERO AUDIO RETENTION</span>
+            <Lock className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+            <span>VoxShield &middot; Zero-audio retention workspace</span>
           </div>
           
           <div className="flex items-center gap-4 text-[11px]">
             <button
+              type="button"
               onClick={() => handleNavigate('privacy')}
-              className="text-slate-400 hover:text-slate-200 transition-colors cursor-pointer underline underline-offset-2"
+              className="text-slate-300 hover:text-white transition-colors cursor-pointer underline underline-offset-2"
             >
               Privacy Policy
             </button>
-            <span>&bull;</span>
+            <span aria-hidden="true" className="text-slate-600">&bull;</span>
             <button
+              type="button"
               onClick={() => handleNavigate('terms')}
-              className="text-slate-400 hover:text-slate-200 transition-colors cursor-pointer underline underline-offset-2"
+              className="text-slate-300 hover:text-white transition-colors cursor-pointer underline underline-offset-2"
             >
-              Terms of Service
+              Terms &amp; Conditions
             </button>
-            <span>&bull;</span>
-            <span className="text-slate-500">NIST SP 800-63B &bull; ISO 27001</span>
+            <span aria-hidden="true" className="text-slate-600">&bull;</span>
+            <span className="text-slate-400 font-mono">NIST SP 800-63B</span>
           </div>
         </footer>
 
@@ -506,5 +559,16 @@ export default function App() {
       )}
 
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
+        <LiquidGlassDefs />
+        <AppContent />
+      </ToastProvider>
+    </MotionConfig>
   );
 }

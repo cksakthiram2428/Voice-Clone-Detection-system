@@ -16,6 +16,8 @@ import {
   Loader2
 } from 'lucide-react';
 import { CallScenario } from '../types';
+import { ModalDialog } from './ModalDialog';
+import { useToast } from './ToastContext';
 
 interface ForensicReportModalProps {
   isOpen: boolean;
@@ -33,8 +35,7 @@ export const ForensicReportModal: React.FC<ForensicReportModalProps> = ({
   const [copied, setCopied] = useState<boolean>(false);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportDone, setExportDone] = useState<boolean>(false);
-
-  if (!isOpen) return null;
+  const { showToast } = useToast();
 
   const isCritical = riskScore >= 70;
   const reportId = `REP-VC-${scenario.id.replace('CALL-', '')}-01`;
@@ -84,6 +85,7 @@ export const ForensicReportModal: React.FC<ForensicReportModalProps> = ({
 
     navigator.clipboard.writeText(JSON.stringify(reportData, null, 2));
     setCopied(true);
+    showToast({ type: 'success', title: 'JSON report copied', message: `${reportId} copied to clipboard.` });
     setTimeout(() => setCopied(false), 2500);
   };
 
@@ -243,17 +245,19 @@ export const ForensicReportModal: React.FC<ForensicReportModalProps> = ({
       }
 
       setExportDone(true);
+      showToast({ type: 'success', title: 'Forensic dossier exported', message: `${reportId}_Forensic_Dossier.html downloaded.` });
       setTimeout(() => setExportDone(false), 3000);
     } catch (e) {
       console.error('Print generation error:', e);
+      showToast({ type: 'error', title: 'Export failed', message: 'Unable to generate forensic dossier.' });
     } finally {
       setIsExporting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-xs animate-fade-in">
-      <div className="bg-white w-full max-w-2xl rounded-2xl border border-slate-300 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <ModalDialog isOpen={isOpen} onClose={onClose} titleId="forensic-report-modal-title" maxWidthClass="max-w-2xl">
+      <div className="bg-white w-full rounded-2xl border border-slate-300 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header Bar */}
         <div className="p-4 border-b border-slate-200 bg-slate-900 text-white flex items-center justify-between shrink-0">
@@ -263,7 +267,7 @@ export const ForensicReportModal: React.FC<ForensicReportModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-200">
+                <span id="forensic-report-modal-title" className="font-mono text-xs font-bold uppercase tracking-wider text-slate-200">
                   FORENSIC VERIFICATION REPORT
                 </span>
                 <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
@@ -447,7 +451,7 @@ export const ForensicReportModal: React.FC<ForensicReportModalProps> = ({
               {sha256Hash}
             </div>
             <div className="text-slate-500">
-              Signed by VocalGuard Sentinel Automated Biometric Enclave #BG-992. Retained per banking financial compliance rules.
+              Signed by VoxShield Automated Biometric Enclave #BG-992. Retained per banking financial compliance rules.
             </div>
           </div>
 
@@ -492,6 +496,6 @@ export const ForensicReportModal: React.FC<ForensicReportModalProps> = ({
         </div>
 
       </div>
-    </div>
+    </ModalDialog>
   );
 };

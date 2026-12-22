@@ -1,18 +1,21 @@
-import React from 'react';
-import { 
-  LayoutGrid, 
-  Radio, 
-  Upload, 
-  History, 
-  FileText, 
-  Bell, 
-  Settings, 
-  Shield, 
-  Server, 
-  Cpu, 
+import React, { useEffect } from 'react';
+import { motion } from 'motion/react';
+import {
+  LayoutGrid,
+  Radio,
+  Upload,
+  History,
+  FileText,
+  Bell,
+  Settings,
+  Shield,
+  Server,
+  Cpu,
   LogOut,
-  Bot
+  Bot,
+  X
 } from 'lucide-react';
+import { VoxShieldMark } from './landing/VoxShieldMark';
 
 interface SidebarNavProps {
   currentPage: string;
@@ -37,15 +40,24 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 }) => {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-    { id: 'live-analysis', label: 'Live Analysis', icon: Radio, badge: 'LIVE', badgeStyle: 'glass-tag-live' },
+    { id: 'live-analysis', label: 'Live Analysis', icon: Radio, live: true },
     { id: 'upload-analysis', label: 'Upload Audio', icon: Upload },
-    { id: 'copilot', label: 'AI Forensic Chat', icon: Bot, badge: 'GEMINI', badgeStyle: 'glass-tag-gemini' },
-    { id: 'training', label: 'Model Training', icon: Cpu, badge: 'TRAIN', badgeStyle: 'glass-tag-train' },
+    { id: 'copilot', label: 'Forensic Chat', icon: Bot },
+    { id: 'training', label: 'Model Training', icon: Cpu },
     { id: 'history', label: 'Detection History', icon: History },
     { id: 'forensic-report', label: 'Forensic Reports', icon: FileText },
     { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'admin', label: 'Admin & Models', icon: Server, adminOnly: true },
+    { id: 'admin', label: 'Admin & Models', icon: Server }
   ];
+
+  useEffect(() => {
+    if (!isOpen || !onCloseMobile) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onCloseMobile]);
 
   const handleItemClick = (id: string) => {
     onNavigate(id);
@@ -54,129 +66,171 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpen && (
-        <div 
+        <div
           onClick={onCloseMobile}
-          className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-40 lg:hidden"
+          aria-hidden="true"
+          className="fixed inset-0 bg-[#050C0B]/80 backdrop-blur-xs z-40 lg:hidden transition-opacity"
         />
       )}
 
-      <aside className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#0a0f1d] text-slate-300 border-r border-slate-800/80 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
-        
-        {/* Logo and App Identity */}
-        <div>
-          <div className="h-16 flex items-center px-5 border-b border-slate-800/80 gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30">
-              <Shield className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="tracking-tight text-white text-base font-bold">VOXSHIELD</span>
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/80 glass-tag">
-                  v2.4
-                </span>
-              </div>
-              <p className="text-[10px] text-slate-400 font-medium">Voice Clone Defense</p>
-            </div>
+      <aside
+        aria-label="Primary workspace navigation"
+        className={`fixed top-0 bottom-0 left-0 z-50 w-64 lg-surface lg-surface-elevated text-slate-300 border-r border-[#18322F] flex flex-col justify-between transition-transform duration-300 ease-out lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col min-h-0 flex-1">
+          <div className="h-16 flex items-center justify-between px-5 border-b border-[#18322F] shrink-0">
+            <button
+              type="button"
+              onClick={() => handleItemClick('dashboard')}
+              className="flex items-center gap-2.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-lg"
+            >
+              <VoxShieldMark tone="light" className="w-7 h-7 shrink-0" />
+              <span
+                className="tracking-[-0.01em] text-slate-100 text-lg font-medium whitespace-nowrap"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                VoxShield
+              </span>
+            </button>
+
+            {onCloseMobile && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close navigation menu"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 lg:hidden cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          {/* Navigation Links matching the exact screenshot */}
-          <nav className="p-3 space-y-1.5 mt-2">
+          <nav className="p-3 space-y-1 mt-1 overflow-y-auto flex-1">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = currentPage === item.id || (currentPage === 'case' && item.id === 'history');
+              const isActive =
+                currentPage === item.id || (currentPage === 'case' && item.id === 'history');
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => handleItemClick(item.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer group ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 font-bold border border-blue-400/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/60 hover:bg-slate-800/40 border border-transparent'
+                      ? 'text-white font-semibold'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                    <span className="text-left leading-none">{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-bg"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-xl bg-[#0B7A6B] border border-teal-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_18px_-8px_rgba(11,122,107,0.65)]"
+                    />
+                  )}
+                  <div className="relative z-10 flex items-center gap-3 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-105 ${
+                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-teal-300'
+                      }`}
+                    />
+                    <span className="truncate whitespace-nowrap">{item.label}</span>
                   </div>
 
-                  {item.badge && (
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded tracking-wider ${item.badgeStyle}`}>
-                      {item.badge}
+                  {item.live && (
+                    <span
+                      className={`relative z-10 text-[10px] font-mono font-medium whitespace-nowrap ${
+                        isActive ? 'text-teal-100' : 'text-rose-300'
+                      }`}
+                    >
+                      Live
                     </span>
                   )}
                 </button>
               );
             })}
 
-            {/* Quick Alert Drawer Trigger with Red Circular Badge as in Screenshot */}
             <button
-              onClick={onOpenAlerts}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all cursor-pointer"
+              type="button"
+              onClick={() => {
+                onOpenAlerts();
+                if (onCloseMobile) onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-3">
                 <Bell className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Active Alerts</span>
+                <span className="whitespace-nowrap">Active Alerts</span>
               </div>
-              <span className="w-5 h-5 rounded-full glass-tag-alert flex items-center justify-center font-bold text-[11px] shadow-md shadow-red-600/40">
-                {unreadAlertsCount > 0 ? unreadAlertsCount : 2}
-              </span>
+              {unreadAlertsCount > 0 && (
+                <span className="min-w-5 h-5 px-1.5 rounded-full bg-[#9F1239] text-white flex items-center justify-center font-mono font-bold text-[10px] tabular-nums">
+                  {unreadAlertsCount}
+                </span>
+              )}
             </button>
 
-            {/* Privacy Policy & Terms Link as in Screenshot */}
-            <div className="pt-3 mt-3 border-t border-slate-800/60 space-y-1">
+            <div className="pt-3 mt-3 border-t border-[#18322F] space-y-1">
               <button
+                type="button"
                 onClick={() => handleItemClick('privacy')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                aria-current={currentPage === 'privacy' ? 'page' : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                   currentPage === 'privacy'
-                    ? 'bg-slate-800/80 text-blue-400 font-semibold'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
                 }`}
               >
-                <Shield className="w-4 h-4 text-slate-400" />
-                <span>Privacy Policy</span>
+                <Shield className="w-4 h-4 text-slate-500" />
+                <span className="whitespace-nowrap">Privacy Policy</span>
               </button>
               <button
+                type="button"
                 onClick={() => handleItemClick('terms')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                aria-current={currentPage === 'terms' ? 'page' : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                   currentPage === 'terms'
-                    ? 'bg-slate-800/80 text-blue-400 font-semibold'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
                 }`}
               >
-                <FileText className="w-4 h-4 text-slate-400" />
-                <span>Terms of Service</span>
+                <FileText className="w-4 h-4 text-slate-500" />
+                <span className="whitespace-nowrap">Terms of Service</span>
               </button>
             </div>
           </nav>
         </div>
 
-        {/* User Profile & Footer */}
-        <div className="p-4 border-t border-slate-800/80 bg-[#070b16]">
+        <div className="p-4 border-t border-[#18322F] bg-[#060E0D] shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-full bg-blue-700/60 border border-blue-500/40 flex items-center justify-center text-xs font-bold text-white shrink-0">
-                {user ? user.name.charAt(0) : 'A'}
+              <div className="w-8 h-8 rounded-full bg-[#142C29] border border-[#284743] flex items-center justify-center text-xs font-bold text-teal-300 shrink-0">
+                {user ? user.name.charAt(0).toUpperCase() : 'A'}
               </div>
               <div className="truncate text-left">
-                <div className="text-xs font-bold text-slate-200 truncate">{user?.name || 'Security Analyst'}</div>
-                <div className="text-[10px] text-slate-400 truncate">{user?.email || 'analyst@voxshield.io'}</div>
+                <div className="text-xs font-semibold text-slate-100 truncate">
+                  {user?.name || 'Security Analyst'}
+                </div>
+                <div className="text-[11px] text-slate-400 truncate">
+                  {user?.email || 'analyst@voxshield.io'}
+                </div>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={onLogout}
-              title="Sign Out"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors cursor-pointer"
+              title="Sign out"
+              aria-label="Sign out"
+              className="p-2 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800/80 transition-colors cursor-pointer shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         </div>
-
       </aside>
     </>
   );

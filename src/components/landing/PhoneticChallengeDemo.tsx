@@ -1,160 +1,166 @@
 import React, { useState } from 'react';
-import { ShieldAlert, Zap, Timer, Check, AlertCircle, RefreshCw, Radio, Sparkles } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+
+const CHALLENGES = [
+  {
+    phrase: 'Authorize wire delta 9-bravo without pausing before seven.',
+    signature: 'Rapid fricatives with zero pipeline buffer delay',
+    humanMs: 165,
+    botMs: 482,
+    trap: 'Unscripted phonetic transition'
+  },
+  {
+    phrase: 'State your corporate employee ID backwards starting from eight.',
+    signature: 'Natural spontaneous hesitation cadence',
+    humanMs: 210,
+    botMs: 620,
+    trap: 'Live reasoning latency tripwire'
+  },
+  {
+    phrase: 'Whisper your branch code three times with rising intonation.',
+    signature: 'Turbulent unvoiced glottal airflow',
+    humanMs: 140,
+    botMs: 510,
+    trap: 'Unvoiced vocoder breakdown'
+  }
+];
 
 export const PhoneticChallengeDemo: React.FC = () => {
-  const [challengeIndex, setChallengeIndex] = useState(0);
+  const [index, setIndex] = useState(0);
   const [simulating, setSimulating] = useState(false);
-  const [result, setResult] = useState<'HUMAN_PASS' | 'BOT_INTERCEPT' | null>(null);
+  const [result, setResult] = useState<'HUMAN' | 'BOT' | null>(null);
 
-  const challenges = [
-    {
-      phrase: "Authorize wire delta 9-bravo without pausing before seven.",
-      expectedPhonetics: "Rapid fricatives + zero pipeline buffer delay",
-      humanLatency: "165 ms",
-      botLatency: "482 ms (FAILED - TTS Pipeline Lag)",
-      trap: "Forced unscripted phonetic combination"
-    },
-    {
-      phrase: "State your corporate employee ID backwards starting from 8.",
-      expectedPhonetics: "Cognitive spontaneous speech hesitations",
-      humanLatency: "210 ms",
-      botLatency: "620 ms (FAILED - Prompt Injection Lag)",
-      trap: "LLM agent reasoning latency tripwire"
-    },
-    {
-      phrase: "Whisper your branch code three times with rising intonation.",
-      expectedPhonetics: "Turbulent unvoiced glottal acoustics",
-      humanLatency: "140 ms",
-      botLatency: "510 ms (FAILED - Vocoder Unvoiced Breakdown)",
-      trap: "Whisper vocoder phase artifact"
-    }
-  ];
+  const active = CHALLENGES[index];
 
-  const handleRunSimulation = (type: 'HUMAN' | 'BOT') => {
+  const runSimulation = (type: 'HUMAN' | 'BOT') => {
     setSimulating(true);
     setResult(null);
-    setTimeout(() => {
+    window.setTimeout(() => {
       setSimulating(false);
-      setResult(type === 'HUMAN' ? 'HUMAN_PASS' : 'BOT_INTERCEPT');
-    }, 700);
+      setResult(type);
+    }, 520);
   };
 
-  const nextChallenge = () => {
-    setChallengeIndex((prev) => (prev + 1) % challenges.length);
+  const rotatePhrase = () => {
+    setIndex((prev) => (prev + 1) % CHALLENGES.length);
     setResult(null);
   };
 
-  const activeChallenge = challenges[challengeIndex];
-
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-        <div>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-blue-400 font-bold">
-            Dynamic Step-Up Challenge Engine
-          </span>
-          <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            The 350ms Real-Time Voice Bot Tripwire
-          </h3>
+    <div className="space-y-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="max-w-xl space-y-3">
+          <h2
+            className="text-[clamp(1.9rem,3.4vw,2.8rem)] font-medium tracking-[-0.015em] leading-[1.12] text-[#0D211F]"
+            style={{ fontFamily: 'var(--font-display)', textWrap: 'balance' }}
+          >
+            The 350 ms live response test.
+          </h2>
+          <p className="text-[16px] leading-[1.65] text-[#344C49]">
+            When a call looks suspicious, analysts issue a spontaneous prompt that real-time voice conversion pipelines cannot synthesize fast enough.
+          </p>
         </div>
+
         <button
-          onClick={nextChallenge}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto"
+          type="button"
+          onClick={rotatePhrase}
+          className="inline-flex items-center gap-2 text-[14px] font-medium text-[#0D211F] underline underline-offset-8 decoration-[#0D211F]/30 hover:decoration-[#0B7A6B] transition-colors self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <RefreshCw className="w-3.5 h-3.5 text-blue-400" />
-          <span>Rotate Challenge Phrase</span>
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>New prompt</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        
-        {/* Left Side: Challenge Terminal */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span className="flex items-center gap-1.5 text-amber-400 font-bold">
-                <Radio className="w-3.5 h-3.5 animate-pulse" />
-                ACTIVE PHONETIC PROMPT
-              </span>
-              <span>Trap: {activeChallenge.trap}</span>
-            </div>
-            <p className="text-base sm:text-lg font-bold text-white font-mono bg-slate-900 p-3 rounded-xl border border-slate-800 text-blue-300">
-              "{activeChallenge.phrase}"
-            </p>
-            <div className="text-[11px] text-slate-400">
-              Expected Acoustic Signature: <strong className="text-slate-200">{activeChallenge.expectedPhonetics}</strong>
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pt-2">
+        <div className="lg:col-span-7 space-y-6">
+          <blockquote
+            className="text-[clamp(1.4rem,2.3vw,1.95rem)] leading-[1.35] text-[#0D211F] border-t border-b border-[#0D211F]/12 py-7"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            &ldquo;{active.phrase}&rdquo;
+          </blockquote>
+
+          <div className="text-[14px] text-[#566E6A]">
+            {active.trap} · {active.signature}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4 pt-1">
             <button
-              onClick={() => handleRunSimulation('HUMAN')}
+              type="button"
+              onClick={() => runSimulation('HUMAN')}
               disabled={simulating}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-all shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50 flex items-center gap-2"
+              className="px-5 py-2.5 rounded-full bg-[#0B7A6B] hover:bg-[#086055] text-white text-[14px] font-medium transition-colors disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Simulate Natural Human Speaker</span>
+              Test human speaker
             </button>
             <button
-              onClick={() => handleRunSimulation('BOT')}
+              type="button"
+              onClick={() => runSimulation('BOT')}
               disabled={simulating}
-              className="px-4 py-2 rounded-xl bg-red-950 hover:bg-red-900 border border-red-800 text-red-200 font-semibold text-xs transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+              className="px-5 py-2.5 rounded-full border border-[#9F1239] text-[#9F1239] hover:bg-[#9F1239] hover:text-white text-[14px] font-medium transition-colors disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ShieldAlert className="w-3.5 h-3.5 text-red-400" />
-              <span>Simulate Voice Conversion Bot</span>
+              Test voice bot
             </button>
           </div>
         </div>
 
-        {/* Right Side: Latency Meter & Result */}
-        <div className="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-mono text-slate-400 uppercase flex items-center gap-1">
-              <Timer className="w-4 h-4 text-blue-400" />
-              Processing Latency Budget
-            </span>
-            <span className="font-mono font-bold text-red-400 text-xs">350ms MAX THRESHOLD</span>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs font-mono">
-              <span className="text-slate-400">Human Baseline:</span>
-              <span className="text-emerald-400 font-bold">{activeChallenge.humanLatency}</span>
-            </div>
-            <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500 w-[45%]" />
+        <div className="lg:col-span-5 space-y-6">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex justify-between text-[13px] text-[#344C49]">
+                <span>Human baseline</span>
+                <span className="tabular-nums font-medium text-[#0B7A6B]" style={{ fontFamily: 'var(--font-mono)' }}>
+                  {active.humanMs} ms
+                </span>
+              </div>
+              <div className="w-full h-[4px] rounded-full bg-[#0D211F]/10 overflow-hidden">
+                <div
+                  className="h-full bg-[#0B7A6B] rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, (active.humanMs / 650) * 100)}%` }}
+                />
+              </div>
             </div>
 
-            <div className="flex justify-between text-xs font-mono pt-2">
-              <span className="text-slate-400">AI Clone Pipeline:</span>
-              <span className="text-red-400 font-bold">{activeChallenge.botLatency.split(' ')[0]} ms</span>
+            <div className="space-y-2">
+              <div className="flex justify-between text-[13px] text-[#344C49]">
+                <span>Clone pipeline</span>
+                <span
+                  className="tabular-nums font-medium text-[#9F1239]"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  {active.botMs} ms
+                </span>
+              </div>
+              <div className="w-full h-[4px] rounded-full bg-[#0D211F]/10 overflow-hidden">
+                <div
+                  className="h-full bg-[#9F1239] rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, (active.botMs / 650) * 100)}%` }}
+                />
+              </div>
             </div>
-            <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-              <div className="h-full bg-red-500 w-[95%]" />
+
+            <div
+              className="text-[12px] text-[#566E6A] pt-1 tabular-nums"
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              Threshold limit: 350 ms
             </div>
           </div>
 
           {result && (
-            <div className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 animate-in fade-in duration-200 ${
-              result === 'HUMAN_PASS'
-                ? 'bg-emerald-950/80 border-emerald-800 text-emerald-200'
-                : 'bg-red-950/80 border-red-800 text-red-200'
-            }`}>
-              {result === 'HUMAN_PASS' ? (
-                <>
-                  <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span><strong>VERIFIED HUMAN:</strong> Sub-200ms latency with organic glottal envelope.</span>
-                </>
+            <div className="pt-4 border-t border-[#0D211F]/12 text-[14px] leading-relaxed">
+              {result === 'HUMAN' ? (
+                <p className="text-[#0B7A6B]">
+                  <strong>Verified human.</strong> Responded in {active.humanMs} ms with continuous organic glottal resonance.
+                </p>
               ) : (
-                <>
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-                  <span><strong>INTERCEPTED DEEPFAKE:</strong> Voice conversion exceeded 350ms threshold. Telephony step-up initiated.</span>
-                </>
+                <p className="text-[#9F1239]">
+                  <strong>Clone intercepted.</strong> Pipeline stalled at {active.botMs} ms, exceeding the 350 ms threshold.
+                </p>
               )}
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

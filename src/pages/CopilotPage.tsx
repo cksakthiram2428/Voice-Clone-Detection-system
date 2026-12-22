@@ -220,7 +220,7 @@ Please verify vocoder phase continuity and check if the 8-12Hz laryngeal micro-t
     <div className="space-y-6 text-slate-100 animate-in fade-in duration-700 slide-in-from-bottom-2">
       
       {/* Top Header & Context Binder Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#090d16] border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#0B1A18] border border-[#18322F] rounded-2xl p-4 sm:p-5 shadow-sm">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20 shrink-0">
             <Bot className="w-6 h-6" />
@@ -272,7 +272,7 @@ Please verify vocoder phase continuity and check if the 8-12Hz laryngeal micro-t
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Main Workspace: Interactive Chat Container (8 cols) */}
-        <div className="lg:col-span-8 bg-[#090d16] border border-slate-800 rounded-2xl flex flex-col h-[650px] shadow-sm overflow-hidden">
+        <div className="lg:col-span-8 bg-[#0B1A18] border border-[#18322F] rounded-2xl flex flex-col h-[650px] shadow-sm overflow-hidden">
           
           {/* Chat Header */}
           <div className="p-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
@@ -434,9 +434,8 @@ Please verify vocoder phase continuity and check if the 8-12Hz laryngeal micro-t
           {/* Chat Header */}
           <div className="px-5 py-3.5 border-b border-slate-800 bg-slate-950/70 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
-                Forensic Conversation Stream
+              <span className="text-xs font-medium text-white">
+                Forensic Conversation
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -477,7 +476,7 @@ Please verify vocoder phase continuity and check if the 8-12Hz laryngeal micro-t
                       <span>{isAssistant ? 'Aegis-Vox Forensic Agent' : 'Security Analyst'}</span>
                       <div className="flex items-center gap-2">
                         {msg.source && (
-                          <span className="px-1.5 py-0.2 rounded bg-slate-800 text-blue-300 border border-slate-700">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-teal-300 border border-slate-700">
                             {msg.source}
                           </span>
                         )}

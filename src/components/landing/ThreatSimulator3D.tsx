@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Pause, AlertTriangle, CheckCircle2, Cpu, Activity, Volume2, ShieldAlert, Sparkles, RefreshCw } from 'lucide-react';
+import { Play, Pause } from 'lucide-react';
 import { ThreatMode } from './AcousticCanvas3D';
 
 interface ThreatSimulator3DProps {
@@ -32,178 +32,192 @@ export const ThreatSimulator3D: React.FC<ThreatSimulator3DProps> = ({
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-      {/* Background Tech Watermark */}
-      <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none font-mono text-8xl font-black text-white">
-        FFT-3D
-      </div>
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800 relative z-10">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-blue-950 text-blue-400 border border-blue-800 font-bold">
-              Interactive Acoustic Workbench
-            </span>
-            <span className="text-[10px] font-mono text-slate-500">
-              Live Spectrogram Morph
-            </span>
-          </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            Dual-Stream Deepfake Dissection Engine
-          </h3>
-        </div>
-
-        {/* Toggle Switch */}
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-950 border border-slate-800 self-start sm:self-auto">
-          <button
-            onClick={() => handleSelect('GENUINE')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              selectedSample === 'GENUINE'
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
+    <div className="space-y-10">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="max-w-xl space-y-3">
+          <h2
+            className="text-[clamp(1.9rem,3.4vw,2.8rem)] font-medium tracking-[-0.015em] leading-[1.12] text-[#0D211F]"
+            style={{ fontFamily: 'var(--font-display)', textWrap: 'balance' }}
           >
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-            <span>Genuine Voice</span>
-          </button>
-
-          <button
-            onClick={() => handleSelect('DEEPFAKE')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              selectedSample === 'DEEPFAKE'
-                ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-200" />
-            <span>RVC / ElevenLabs Clone</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Comparison Body */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 relative z-10">
-        {/* Left Side: Audio Player Simulation & Waveform Indicator */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className={`p-4 rounded-2xl border transition-all ${
-            selectedSample === 'GENUINE'
-              ? 'bg-blue-950/20 border-blue-900/50 text-blue-100'
-              : 'bg-red-950/20 border-red-900/50 text-red-100'
-          }`}>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2.5">
-                <button
-                  onClick={togglePlay}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center text-white transition-transform active:scale-95 cursor-pointer ${
-                    selectedSample === 'GENUINE'
-                      ? 'bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-600/30'
-                      : 'bg-red-600 hover:bg-red-500 shadow-md shadow-red-600/30'
-                  }`}
-                  aria-label={isPlaying ? 'Pause sample' : 'Play sample'}
-                >
-                  {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-                </button>
-                <div>
-                  <div className="text-xs font-bold text-white">
-                    {selectedSample === 'GENUINE' ? 'Executive Authorization Stream (Authentic)' : 'Targeted Impersonation (HiFi-GAN & RVC v2)'}
-                  </div>
-                  <div className="text-[11px] text-slate-400 font-mono">
-                    {selectedSample === 'GENUINE' ? '24-bit 48kHz &bull; Organic Glottal Phonation' : '16-bit 24kHz &bull; Diffusion Vocoder Resynthesis'}
-                  </div>
-                </div>
-              </div>
-              <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded border ${
-                selectedSample === 'GENUINE'
-                  ? 'bg-emerald-950/80 text-emerald-400 border-emerald-800'
-                  : 'bg-red-950/80 text-red-400 border-red-800'
-              }`}>
-                {selectedSample === 'GENUINE' ? 'HUMAN: 99.4%' : 'CLONE: 98.7% RISK'}
-              </span>
-            </div>
-
-            {/* Simulated Live EQ / Band Visualizer */}
-            <div className="h-16 bg-slate-950 rounded-xl p-2.5 border border-slate-800/80 flex items-end gap-1.5 justify-between">
-              {Array.from({ length: 24 }).map((_, i) => {
-                const isVocoderBand = i >= 11 && i <= 15;
-                let heightPct = selectedSample === 'GENUINE'
-                  ? Math.sin((i / 24) * Math.PI) * (isPlaying ? 85 : 40) + Math.random() * (isPlaying ? 15 : 5)
-                  : isVocoderBand
-                  ? (isPlaying ? 98 : 80) // Clamped vocoder spike
-                  : Math.sin((i / 24) * Math.PI) * (isPlaying ? 45 : 25);
-                
-                heightPct = Math.max(10, Math.min(100, heightPct));
-
-                return (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                    <div
-                      className={`w-full rounded-t-sm transition-all duration-75 ${
-                        selectedSample === 'GENUINE'
-                          ? 'bg-blue-500'
-                          : isVocoderBand
-                          ? 'bg-red-500 animate-pulse'
-                          : 'bg-purple-500/70'
-                      }`}
-                      style={{ height: `${heightPct}%` }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex justify-between text-[10px] font-mono text-slate-500 pt-1 px-1">
-              <span>0 Hz (Sub-Bass)</span>
-              <span className={selectedSample === 'DEEPFAKE' ? 'text-red-400 font-bold' : ''}>
-                {selectedSample === 'DEEPFAKE' ? '⚠️ 3.8 - 4.4 kHz Glitch Zone' : '3.8 kHz Formant'}
-              </span>
-              <span>8000 Hz (Nyquist)</span>
-            </div>
-          </div>
-
-          <p className="text-xs text-slate-400 leading-relaxed">
-            {selectedSample === 'GENUINE'
-              ? 'Authentic biological speech contains organic 8–12 Hz micro-tremor jitter and natural vocal tract harmonic resonance across all spectral octaves.'
-              : 'Synthetic neural vocoders generate phase discontinuities and unnatural spectral cutoffs at 3.8–4.4 kHz, exposing instantaneous voice conversion artifacts.'}
+            Compare real and cloned speech.
+          </h2>
+          <p className="text-[16px] leading-[1.65] text-[#344C49]">
+            Toggle between an authentic executive call and a neural voice clone to inspect phase continuity and vocal fold tremor.
           </p>
         </div>
 
-        {/* Right Side: Acoustic Telemetry Breakdown Cards */}
-        <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-          <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-[10px] font-mono text-slate-400 uppercase">Laryngeal Tremor</span>
-            <div className={`text-base font-bold font-mono ${
-              selectedSample === 'GENUINE' ? 'text-emerald-400' : 'text-red-400'
-            }`}>
-              {selectedSample === 'GENUINE' ? '10.4 Hz (ORGANIC)' : '0.4 Hz (ROBOTIC FLAT)'}
+        <div
+          className="inline-flex items-center border-b border-[#0D211F]/16 self-start md:self-auto"
+          role="tablist"
+          aria-label="Audio sample selection"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedSample === 'GENUINE'}
+            onClick={() => handleSelect('GENUINE')}
+            className={`px-4 py-2.5 text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              selectedSample === 'GENUINE'
+                ? 'text-[#0B7A6B] border-b-2 border-[#0B7A6B] -mb-[1px]'
+                : 'text-[#566E6A] hover:text-[#0D211F]'
+            }`}
+          >
+            Genuine Voice
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedSample === 'DEEPFAKE'}
+            onClick={() => handleSelect('DEEPFAKE')}
+            className={`px-4 py-2.5 text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              selectedSample === 'DEEPFAKE'
+                ? 'text-[#9F1239] border-b-2 border-[#9F1239] -mb-[1px]'
+                : 'text-[#566E6A] hover:text-[#0D211F]'
+            }`}
+          >
+            Neural Clone
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start pt-2">
+        <div className="lg:col-span-7 space-y-5">
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#0D211F]/12">
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className={`w-11 h-11 rounded-full flex items-center justify-center text-white transition-colors cursor-pointer shrink-0 ${
+                  selectedSample === 'GENUINE'
+                    ? 'bg-[#0B7A6B] hover:bg-[#086055]'
+                    : 'bg-[#9F1239] hover:bg-[#881337]'
+                }`}
+                aria-label={isPlaying ? 'Pause sample' : 'Play sample'}
+              >
+                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+              </button>
+              <div>
+                <div className="text-[15px] font-medium text-[#0D211F]">
+                  {selectedSample === 'GENUINE'
+                    ? 'Executive Authorization Stream'
+                    : 'Impersonation Stream (HiFi-GAN / RVC)'}
+                </div>
+                <div className="text-[13px] text-[#566E6A]">
+                  {selectedSample === 'GENUINE'
+                    ? '48 kHz · Organic glottal phonation'
+                    : '24 kHz · Diffusion vocoder resynthesis'}
+                </div>
+              </div>
             </div>
-            <p className="text-[10px] text-slate-500">Involuntary vocal fold oscillation</p>
+
+            <span
+              className={`text-[13px] font-medium tabular-nums whitespace-nowrap ${
+                selectedSample === 'GENUINE' ? 'text-[#0B7A6B]' : 'text-[#9F1239]'
+              }`}
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              {selectedSample === 'GENUINE' ? '99.4% Human' : '98.7% Clone'}
+            </span>
           </div>
 
-          <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-[10px] font-mono text-slate-400 uppercase">Phase Discontinuity</span>
-            <div className={`text-base font-bold font-mono ${
-              selectedSample === 'GENUINE' ? 'text-emerald-400' : 'text-red-400'
-            }`}>
-              {selectedSample === 'GENUINE' ? '0.04 rad (CLEAN)' : '1.82 rad (CLIPPED)'}
-            </div>
-            <p className="text-[10px] text-slate-500">Neural vocoder stitching delta</p>
+          <div className="h-36 flex items-end gap-1.5 pt-4 pb-2 border-b border-[#0D211F]/12">
+            {Array.from({ length: 32 }).map((_, i) => {
+              const isVocoderBand = i >= 14 && i <= 19;
+              let heightPct =
+                selectedSample === 'GENUINE'
+                  ? Math.sin((i / 31) * Math.PI) * (isPlaying ? 88 : 54) + ((i * 17) % 14)
+                  : isVocoderBand
+                  ? isPlaying
+                    ? 98
+                    : 86
+                  : Math.sin((i / 31) * Math.PI) * (isPlaying ? 46 : 28) + ((i * 7) % 8);
+              heightPct = Math.max(10, Math.min(100, heightPct));
+
+              return (
+                <div
+                  key={i}
+                  className={`flex-1 rounded-t-xs transition-all duration-200 ${
+                    selectedSample === 'GENUINE'
+                      ? 'bg-[#0B7A6B]/85'
+                      : isVocoderBand
+                      ? 'bg-[#9F1239]'
+                      : 'bg-[#0D211F]/35'
+                  }`}
+                  style={{ height: `${heightPct}%` }}
+                />
+              );
+            })}
           </div>
 
-          <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-[10px] font-mono text-slate-400 uppercase">Formant Drift (F2)</span>
-            <div className={`text-base font-bold font-mono ${
-              selectedSample === 'GENUINE' ? 'text-emerald-400' : 'text-amber-400'
-            }`}>
-              {selectedSample === 'GENUINE' ? '+4 Hz baseline' : '+142 Hz drift'}
+          <div
+            className="flex justify-between text-[12px] text-[#566E6A] tabular-nums"
+            style={{ fontFamily: 'var(--font-mono)' }}
+          >
+            <span>0 Hz</span>
+            <span className={selectedSample === 'DEEPFAKE' ? 'text-[#9F1239] font-medium' : ''}>
+              {selectedSample === 'DEEPFAKE' ? '3.8–4.4 kHz phase spike' : '3.8 kHz formant'}
+            </span>
+            <span>8,000 Hz</span>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 divide-y divide-[#0D211F]/12 border-t border-b border-[#0D211F]/12">
+          <div className="py-4 flex items-baseline justify-between gap-4">
+            <div>
+              <div className="text-[14px] font-medium text-[#0D211F]">Laryngeal tremor</div>
+              <div className="text-[13px] text-[#566E6A]">Vocal fold oscillation</div>
             </div>
-            <p className="text-[10px] text-slate-500">Phonetic biometric variance</p>
+            <div
+              className={`text-[15px] font-medium tabular-nums ${
+                selectedSample === 'GENUINE' ? 'text-[#0B7A6B]' : 'text-[#9F1239]'
+              }`}
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              {selectedSample === 'GENUINE' ? '10.4 Hz' : '0.4 Hz'}
+            </div>
           </div>
 
-          <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-[10px] font-mono text-slate-400 uppercase">Inference Response</span>
-            <div className="text-base font-bold font-mono text-blue-400">
+          <div className="py-4 flex items-baseline justify-between gap-4">
+            <div>
+              <div className="text-[14px] font-medium text-[#0D211F]">Phase discontinuity</div>
+              <div className="text-[13px] text-[#566E6A]">Frame stitching delta</div>
+            </div>
+            <div
+              className={`text-[15px] font-medium tabular-nums ${
+                selectedSample === 'GENUINE' ? 'text-[#0B7A6B]' : 'text-[#9F1239]'
+              }`}
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              {selectedSample === 'GENUINE' ? '0.04 rad' : '1.82 rad'}
+            </div>
+          </div>
+
+          <div className="py-4 flex items-baseline justify-between gap-4">
+            <div>
+              <div className="text-[14px] font-medium text-[#0D211F]">Formant drift (F2)</div>
+              <div className="text-[13px] text-[#566E6A]">Biometric variance</div>
+            </div>
+            <div
+              className={`text-[15px] font-medium tabular-nums ${
+                selectedSample === 'GENUINE' ? 'text-[#0B7A6B]' : 'text-[#9F1239]'
+              }`}
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              {selectedSample === 'GENUINE' ? '+4 Hz' : '+142 Hz'}
+            </div>
+          </div>
+
+          <div className="py-4 flex items-baseline justify-between gap-4">
+            <div>
+              <div className="text-[14px] font-medium text-[#0D211F]">Inference latency</div>
+              <div className="text-[13px] text-[#566E6A]">In-memory edge timing</div>
+            </div>
+            <div
+              className="text-[15px] font-medium tabular-nums text-[#0D211F]"
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
               142 ms
             </div>
-            <p className="text-[10px] text-slate-500">Zero-Trust edge latency</p>
           </div>
         </div>
       </div>
